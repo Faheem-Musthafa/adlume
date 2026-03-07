@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion, useInView } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
+import StudioClock from './StudioClock';
 
 const SERIF  = { fontFamily: "'Playfair Display', serif" };
 const MONO   = { fontFamily: "'DM Mono', monospace" };
@@ -302,28 +303,21 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* ── Right 40% — Grid paper with Kinetic Clock ── */}
+      {/* ── Right 40% — Studio Clock ── */}
       <motion.div
         initial={{ opacity: 0, x: 20 }}
         animate={inView ? { opacity: 1, x: 0 } : {}}
         transition={{ duration: 0.9, delay: 0.25 }}
         style={{
           width: isMobile ? '100%' : '40%',
-          minHeight: isMobile ? '360px' : undefined,
+          minHeight: isMobile ? '520px' : undefined,
           position: 'relative',
-          backgroundColor: '#EFEFEA',
-          backgroundImage:
-            'linear-gradient(rgba(212,208,200,0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(212,208,200,0.45) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
           borderLeft: isMobile ? 'none' : '1px solid #D4D0C8',
           borderTop: isMobile ? '1px solid #D4D0C8' : 'none',
-          display: 'flex',
-          flexDirection: 'column',
           overflow: 'hidden',
         }}
       >
-        {/* Kinetic Clock */}
-        <KineticClock inView={inView} />
+        <StudioClock />
       </motion.div>
     </section>
   );
