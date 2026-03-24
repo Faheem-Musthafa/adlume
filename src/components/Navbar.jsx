@@ -1,82 +1,206 @@
-export default function Navbar() {
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import useWindowWidth from "../hooks/useWindowWidth";
+
+const SYNE = { fontFamily: "'Syne', sans-serif" };
+
+export default function Navbar({ activeSection }) {
+  const isMobile = useWindowWidth() < 860;
+  const sections = ["Home", "About", "Services", "Portfolio", "Testimonials", "Contact"];
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+  }, [menuOpen]);
+
   return (
-    <nav
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 50,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "22px 28px",
-      }}
-    >
-      {/* Logo */}
-      <div style={{ display: "flex", alignItems: "center", gap: "7px" }}>
-        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-          <circle cx="13" cy="13" r="12" stroke="#1a1a1a" strokeWidth="1.5" />
-          <circle cx="13" cy="13" r="7" stroke="#1a1a1a" strokeWidth="1" />
-          <circle cx="13" cy="13" r="3" fill="#1a1a1a" />
-        </svg>
-        <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: "15px", color: "#111", letterSpacing: "-0.01em" }}>
-          Gridline
-        </span>
-      </div>
-
-      {/* Nav links */}
-      <ul
+    <>
+      <motion.nav
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
         style={{
-          display: "flex",
-          listStyle: "none",
-          gap: "36px",
-          margin: 0,
-          padding: 0,
-        }}
-      >
-        {["Home", "About", "Services", "Project", "Testimonial"].map((item) => (
-          <li key={item}>
-            <a
-              href="#"
-              style={{
-                fontFamily: "'Inter', sans-serif",
-                fontSize: "13.5px",
-                fontWeight: 400,
-                color: "#333",
-                textDecoration: "none",
-              }}
-            >
-              {item}
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      {/* Say Hello */}
-      <button
-        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100%",
+          zIndex: 100,
           display: "flex",
           alignItems: "center",
-          gap: "6px",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          fontFamily: "'Inter', sans-serif",
-          fontSize: "13.5px",
-          fontWeight: 500,
-          color: "#111",
-          padding: 0,
+          justifyContent: "space-between",
+          padding: isMobile ? "24px" : "40px 8vw",
+          mixBlendMode: menuOpen ? "normal" : "difference",
+          color: "#f8f8f8",
+          transition: "mix-blend-mode 0.5s ease"
         }}
       >
-        Say Hello
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M8 13s1.5 2 4 2 4-2 4-2" />
-          <line x1="9" y1="9" x2="9.01" y2="9" strokeWidth="2" />
-          <line x1="15" y1="9" x2="15.01" y2="9" strokeWidth="2" />
-        </svg>
-      </button>
-    </nav>
+        {/* Logo */}
+        <div 
+          style={{ display: "flex", alignItems: "center", gap: "12px", cursor: "pointer", zIndex: 101 }} 
+          onClick={() => {
+             setMenuOpen(false);
+             document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
+          <span style={{ ...SYNE, fontWeight: 800, fontSize: "20px", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+            ADLUME
+          </span>
+        </div>
+
+        {/* Global Nav Toggles */}
+        <div style={{ display: "flex", alignItems: "center", gap: "40px", zIndex: 101 }}>
+           {!isMobile && (
+             <span 
+                onClick={() => {
+                  setMenuOpen(false);
+                  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                style={{ ...SYNE, fontWeight: 600, fontSize: "14px", letterSpacing: "0.05em", textTransform: "uppercase", cursor: "pointer", borderBottom: '1px solid transparent', transition: 'border-color 0.3s' }}
+                onMouseEnter={e => e.target.style.borderBottom = '1px solid white'}
+                onMouseLeave={e => e.target.style.borderBottom = '1px solid transparent'}
+             >
+                Start a Project
+             </span>
+           )}
+           <button
+             onClick={() => setMenuOpen(!menuOpen)}
+             style={{
+               background: "transparent",
+               border: "none",
+               cursor: "pointer",
+               display: "flex",
+               alignItems: "center",
+               gap: "16px",
+               color: "inherit"
+             }}
+           >
+             {!isMobile && <span style={{ ...SYNE, fontWeight: 600, fontSize: "14px", textTransform: "uppercase", letterSpacing: "0.05em" }}>{menuOpen ? "Close" : "Menu"}</span>}
+             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                <motion.div animate={{ rotate: menuOpen ? 45 : 0, y: menuOpen ? 8 : 0 }} transition={{ duration: 0.4, ease: "anticipate" }} style={{ width: "32px", height: "2px", backgroundColor: "currentColor" }} />
+                <motion.div animate={{ rotate: menuOpen ? -45 : 0, y: menuOpen ? -8 : 0 }} transition={{ duration: 0.4, ease: "anticipate" }} style={{ width: "32px", height: "2px", backgroundColor: "currentColor" }} />
+             </div>
+           </button>
+        </div>
+      </motion.nav>
+
+      {/* Modern Fullscreen Reveal Menu */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ height: 0 }}
+            animate={{ height: "100vh" }}
+            exit={{ height: 0 }}
+            transition={{ duration: 0.8, ease: [0.85, 0, 0.15, 1] }} // Heavy brutalist easing
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100%",
+              backgroundColor: "#050505", // Dark void
+              zIndex: 99,
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: isMobile ? "column" : "row",
+            }}
+          >
+            {/* Left/Middle Column: Navigation Links */}
+            <div style={{ flex: 1.5, display: "flex", flexDirection: "column", justifyContent: "center", padding: isMobile ? "120px 24px 40px" : "0 8vw" }}>
+              
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: isMobile ? "24px" : "16px" }}>
+                {sections.map((item, index) => {
+                  const id = item.toLowerCase();
+                  return (
+                    <div key={item} style={{ overflow: "hidden" }}>
+                        <motion.li 
+                          initial={{ y: "100%", opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={{ y: "-100%", opacity: 0 }}
+                          transition={{ duration: 0.6, delay: 0.4 + (index * 0.05), ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <a
+                            href={`#${id}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              const el = document.getElementById(id);
+                              if (el) {
+                                  setMenuOpen(false);
+                                  setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 800);
+                              }
+                            }}
+                            style={{
+                              ...SYNE,
+                              fontSize: isMobile ? "14vw" : "7vw",
+                              fontWeight: 800,
+                              color: "#f8f8f8",
+                              textDecoration: "none",
+                              textTransform: "uppercase",
+                              lineHeight: 0.85,
+                              letterSpacing: "-0.02em",
+                              display: "inline-block",
+                              transition: "color 0.3s ease, transform 0.3s ease",
+                            }}
+                            onMouseEnter={e => {
+                               e.target.style.color = "#00E676";
+                               e.target.style.transform = "translateX(20px)";
+                            }}
+                            onMouseLeave={e => {
+                               e.target.style.color = "#f8f8f8";
+                               e.target.style.transform = "translateX(0px)";
+                            }}
+                          >
+                            {item}
+                          </a>
+                        </motion.li>
+                    </div>
+                  );
+                })}
+              </ul>
+
+            </div>
+            
+            {/* Right Column: Information */}
+            {!isMobile && (
+               <div style={{ flex: 1, backgroundColor: "#111111", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 8vw", borderLeft: "1px solid rgba(255,255,255,0.05)" }}>
+                  <motion.div
+                    initial={{ opacity: 0, x: 50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 50 }}
+                    transition={{ duration: 0.6, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                     <p style={{ ...SYNE, fontSize: "12px", letterSpacing: "0.2em", textTransform: "uppercase", color: "#888888", marginBottom: "32px" }}>
+                       Our Philosophy
+                     </p>
+                     <h3 style={{ ...SYNE, fontSize: "40px", fontStyle: "italic", fontWeight: 400, color: "#f8f8f8", lineHeight: 1.2, marginBottom: "64px" }}>
+                       Digital experiences that leave <br/> a profound mark.
+                     </h3>
+                     
+                     <div style={{ display: "flex", gap: "60px" }}>
+                       <div>
+                         <p style={{ ...SYNE, fontSize: "10px", letterSpacing: "0.2em", textTransform: "uppercase", color: "#888888", marginBottom: "16px" }}>Socials</p>
+                         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px", ...SYNE, fontSize: "15px", color: "#f8f8f8" }}>
+                           <li style={{ cursor: "pointer" }}>Instagram</li>
+                           <li style={{ cursor: "pointer" }}>Twitter (X)</li>
+                           <li style={{ cursor: "pointer" }}>LinkedIn</li>
+                         </ul>
+                       </div>
+                       <div>
+                         <p style={{ ...SYNE, fontSize: "10px", letterSpacing: "0.2em", textTransform: "uppercase", color: "#888888", marginBottom: "16px" }}>Contact</p>
+                         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px", ...SYNE, fontSize: "15px", color: "#f8f8f8" }}>
+                           <li>hello@adlume.io</li>
+                           <li>+1 (555) 000-0000</li>
+                         </ul>
+                       </div>
+                     </div>
+                  </motion.div>
+               </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

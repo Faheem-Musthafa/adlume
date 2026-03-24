@@ -2,8 +2,8 @@ import { useRef, useState, useEffect } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
 
-const SERIF = { fontFamily: "'Playfair Display', serif" };
-const MONO  = { fontFamily: "'DM Mono', monospace" };
+const SYNE = { fontFamily: "'Syne', sans-serif" };
+const INTER  = { fontFamily: "'Inter', sans-serif" };
 
 const TESTIMONIALS = [
   {
@@ -56,113 +56,117 @@ export default function Testimonials() {
     <section
       id="testimonials"
       ref={ref}
-      style={{ padding: isMobile ? '80px 24px' : '120px 72px', backgroundColor: '#EFEFEA', borderTop: '1px solid #D4D0C8' }}
+      style={{ 
+        padding: isMobile ? '80px 24px' : '160px 48px', 
+        backgroundColor: '#111111', 
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        position: 'relative',
+        overflow: 'hidden'
+      }}
     >
-      {/* Section header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '80px' }}>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          style={{ ...MONO, fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#C8C4B8', whiteSpace: 'nowrap' }}
-        >
-          05 — Testimonial
-        </motion.p>
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={inView ? { scaleX: 1 } : { scaleX: 0 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-          style={{ flex: 1, height: '1px', backgroundColor: '#D4D0C8', transformOrigin: 'left' }}
-        />
-      </div>
-
-      {/* Quote */}
-      <div
-        style={{ maxWidth: '880px', margin: '0 auto', textAlign: 'center' }}
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
-        <AnimatePresence mode="wait">
-          <motion.blockquote
-            key={idx}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              ...SERIF,
-              fontSize: 'clamp(28px, 3.5vw, 48px)',
-              fontStyle: 'italic',
-              fontWeight: 400,
-              color: '#1A1A1A',
-              lineHeight: 1.3,
-              letterSpacing: '-0.01em',
-              marginBottom: '40px',
-            }}
+      <div style={{ maxWidth: '1200px', width: '100%', position: 'relative', zIndex: 1 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '80px', textAlign: 'center' }}>
+          <motion.div 
+             initial={{ opacity: 0, scale: 0.9 }}
+             animate={inView ? { opacity: 1, scale: 1 } : {}}
+             transition={{ duration: 0.5 }}
+             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.02)', backdropFilter: 'blur(10px)', marginBottom: '24px' }}
           >
-            &ldquo;{TESTIMONIALS[idx].quote}&rdquo;
-          </motion.blockquote>
-        </AnimatePresence>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`meta-${idx}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, delay: 0.15 }}
-          >
-            <p style={{ ...MONO, fontSize: '14px', fontWeight: 500, color: '#1A1A1A', letterSpacing: '0.12em', marginBottom: '6px' }}>
-              {TESTIMONIALS[idx].name}
-            </p>
-            <p style={{ ...MONO, fontSize: '10px', letterSpacing: '0.18em', color: '#C8C4B8', textTransform: 'uppercase' }}>
-              {TESTIMONIALS[idx].role}
-            </p>
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#00E676' }} />
+            <span style={{ ...INTER, fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#888888' }}>
+              Words From Partners
+            </span>
           </motion.div>
-        </AnimatePresence>
-
-        {/* Navigation */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '24px', marginTop: '56px' }}>
-          <motion.button
-            onClick={prev}
-            whileHover={{ scale: 1.2, x: -2 }}
-            whileTap={{ scale: 0.9 }}
-            aria-label="Previous testimonial"
-            style={{ ...MONO, fontSize: '14px', color: '#C8C4B8', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px' }}
-          >
-            &#8592;
-          </motion.button>
-
-          {/* Dot indicators */}
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {TESTIMONIALS.map((_, i) => (
-              <motion.button
-                key={i}
-                onClick={() => setIdx(i)}
-                whileHover={{ scale: 1.3 }}
-                whileTap={{ scale: 0.8 }}
-                aria-label={`Go to testimonial ${i + 1}`}
-                style={{ width: '6px', height: '6px', borderRadius: '50%', border: '1px solid #1A1A1A', backgroundColor: i === idx ? '#1A1A1A' : 'transparent', padding: 0, cursor: 'pointer', transition: 'background-color 0.2s ease' }}
-              />
-            ))}
-          </div>
-
-          <motion.button
-            onClick={next}
-            whileHover={{ scale: 1.2, x: 2 }}
-            whileTap={{ scale: 0.9 }}
-            aria-label="Next testimonial"
-            style={{ ...MONO, fontSize: '14px', color: '#C8C4B8', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px' }}
-          >
-            &#8594;
-          </motion.button>
         </div>
 
-        <motion.p
-          animate={{ opacity: isPaused ? 0.5 : 1 }}
-          style={{ ...MONO, fontSize: '10px', letterSpacing: '0.18em', color: '#D4D0C8', marginTop: '16px', textTransform: 'uppercase' }}
+        {/* Quote */}
+        <div
+          style={{ maxWidth: '880px', margin: '0 auto', textAlign: 'center' }}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
         >
-          {isPaused ? 'Paused' : 'Auto-playing'} • Use arrow keys
-        </motion.p>
+          <AnimatePresence mode="wait">
+            <motion.blockquote
+              key={idx}
+              initial={{ opacity: 0, scale: 0.95, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, scale: 1.05, filter: 'blur(4px)' }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                ...SYNE,
+                fontSize: 'clamp(32px, 4vw, 56px)',
+                fontWeight: 300,
+                color: '#f8f8f8',
+                lineHeight: 1.2,
+                letterSpacing: '-0.02em',
+                marginBottom: '48px',
+              }}
+            >
+              &ldquo;{TESTIMONIALS[idx].quote}&rdquo;
+            </motion.blockquote>
+          </AnimatePresence>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`meta-${idx}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+            >
+              <p style={{ ...INTER, fontSize: '14px', fontWeight: 600, color: '#00E676', letterSpacing: '0.12em', marginBottom: '8px', textTransform: 'uppercase' }}>
+                {TESTIMONIALS[idx].name}
+              </p>
+              <p style={{ ...INTER, fontSize: '11px', letterSpacing: '0.15em', color: '#888888', textTransform: 'uppercase' }}>
+                {TESTIMONIALS[idx].role}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Navigation */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '32px', marginTop: '64px' }}>
+            <motion.button
+              onClick={prev}
+              whileHover={{ scale: 1.2, x: -4, color: '#f8f8f8' }}
+              whileTap={{ scale: 0.9 }}
+              style={{ ...INTER, fontSize: '16px', color: '#888888', background: 'none', border: 'none', cursor: 'pointer', padding: '8px', transition: 'color 0.2s' }}
+            >
+              &#8592;
+            </motion.button>
+
+            <div style={{ display: 'flex', gap: '12px' }}>
+              {TESTIMONIALS.map((_, i) => (
+                <motion.button
+                  key={i}
+                  onClick={() => setIdx(i)}
+                  whileHover={{ scale: 1.5 }}
+                  whileTap={{ scale: 0.8 }}
+                  style={{ 
+                    width: i === idx ? '24px' : '8px', 
+                    height: '8px', 
+                    borderRadius: '4px', 
+                    backgroundColor: i === idx ? '#00E676' : 'rgba(255,255,255,0.2)', 
+                    border: 'none',
+                    padding: 0, 
+                    cursor: 'pointer', 
+                    transition: 'all 0.4s cubic-bezier(0.22, 1, 0.36, 1)' 
+                  }}
+                />
+              ))}
+            </div>
+
+            <motion.button
+              onClick={next}
+              whileHover={{ scale: 1.2, x: 4, color: '#f8f8f8' }}
+              whileTap={{ scale: 0.9 }}
+              style={{ ...INTER, fontSize: '16px', color: '#888888', background: 'none', border: 'none', cursor: 'pointer', padding: '8px', transition: 'color 0.2s' }}
+            >
+              &#8594;
+            </motion.button>
+          </div>
+        </div>
       </div>
     </section>
   );

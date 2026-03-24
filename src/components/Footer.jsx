@@ -2,13 +2,14 @@ import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
 
-const SERIF = { fontFamily: "'Playfair Display', serif" };
-const MONO  = { fontFamily: "'DM Mono', monospace" };
+const SYNE = { fontFamily: "'Syne', sans-serif" };
+const INTER  = { fontFamily: "'Inter', sans-serif" };
 
 const HANDLES = [
-  { label: '@adlume_studio',        href: '#' },
-  { label: 'instagram.com/adlume',  href: '#' },
-  { label: 'behance.net/adlume',    href: '#' },
+  { label: 'Instagram', href: '#' },
+  { label: 'Behance',   href: '#' },
+  { label: 'LinkedIn',  href: '#' },
+  { label: 'Twitter',   href: '#' },
 ];
 
 export default function Footer() {
@@ -16,94 +17,127 @@ export default function Footer() {
   const inView = useInView(ref, { once: true, amount: 0.2 });
   const isMobile = useWindowWidth() < 768;
 
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
   return (
     <footer
       id="footer"
       ref={ref}
-      style={{ padding: isMobile ? '60px 24px 40px' : '100px 72px 60px', backgroundColor: '#1A1A1A', borderTop: '1px solid #D4D0C8', overflow: 'hidden' }}
+      style={{ 
+        padding: isMobile ? '80px 24px 40px' : '120px 48px 60px', 
+        backgroundColor: '#050505', 
+        borderTop: '1px solid rgba(255,255,255,0.05)', 
+        position: 'relative',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center'
+      }}
     >
-      {/* Large Playfair text */}
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        style={{ marginBottom: '72px' }}
-      >
-        <p style={{ ...SERIF, fontSize: 'clamp(48px, 6.5vw, 80px)', fontWeight: 400, color: '#F8F6F1', lineHeight: 1.1, letterSpacing: '-0.03em' }}>
-          Where Simplicity
-        </p>
-        <p style={{ ...SERIF, fontSize: 'clamp(48px, 6.5vw, 80px)', fontWeight: 400, fontStyle: 'italic', color: '#F8F6F1', lineHeight: 1.1, letterSpacing: '-0.03em' }}>
-          Meets Genius.
-        </p>
-      </motion.div>
-
-      {/* Divider */}
-      <motion.div
-        initial={{ scaleX: 0 }}
-        animate={inView ? { scaleX: 1 } : { scaleX: 0 }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-        style={{ height: '1px', backgroundColor: '#333', transformOrigin: 'left', marginBottom: '40px' }}
+      {/* Background Ambient Glow */}
+      <motion.div 
+        animate={{ opacity: [0.1, 0.2, 0.1], scale: [1, 1.05, 1] }}
+        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+        style={{
+          position: 'absolute',
+          top: '-20%',
+          right: '10%',
+          width: '40vw',
+          height: '40vw',
+          background: 'radial-gradient(circle, rgba(0,230,118,0.08) 0%, rgba(5,5,5,0) 70%)',
+          filter: 'blur(80px)',
+          zIndex: 0,
+          pointerEvents: 'none'
+        }}
       />
 
-      {/* Bottom row */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.5, delay: 0.35 }}
-        style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '24px' }}
-      >
-        {/* Social handles with motion */}
-        <div style={{ display: 'flex', gap: '28px', flexWrap: 'wrap' }}>
-          {HANDLES.map(({ label, href }, i) => (
-            <motion.a
-              key={label}
-              href={href}
-              initial={{ opacity: 0, y: 10 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.4, delay: 0.4 + i * 0.1 }}
-              whileHover={{ x: 4, color: '#F8F6F1' }}
-              style={{ ...MONO, fontSize: '10px', letterSpacing: '0.16em', textTransform: 'lowercase', color: '#C8C4B8', textDecoration: 'none', borderBottom: '1px solid transparent', transition: 'border-color 0.2s ease' }}
-              onMouseEnter={(e) => (e.currentTarget.style.borderBottomColor = '#F8F6F1')}
-              onMouseLeave={(e) => (e.currentTarget.style.borderBottomColor = 'transparent')}
-            >
-              {label}
-            </motion.a>
-          ))}
+      <div style={{ maxWidth: '1200px', width: '100%', zIndex: 1, position: 'relative' }}>
+        
+        {/* Top section: Massive Type & Call to Action */}
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'flex-end', marginBottom: '80px', gap: '48px' }}>
+          
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <p style={{ ...SYNE, fontSize: 'clamp(48px, 8vw, 100px)', fontWeight: 400, color: '#f8f8f8', lineHeight: 1, letterSpacing: '-0.03em' }}>
+              Where Vision
+            </p>
+            <p style={{ ...SYNE, fontSize: 'clamp(48px, 8vw, 100px)', fontWeight: 300, fontStyle: 'italic', color: '#00E676', lineHeight: 1, letterSpacing: '-0.03em' }}>
+              meets precision.
+            </p>
+          </motion.div>
+
+          {/* Back to top massive button */}
+          <motion.button
+             initial={{ opacity: 0, scale: 0.8 }}
+             animate={inView ? { opacity: 1, scale: 1 } : {}}
+             transition={{ duration: 0.6, delay: 0.2 }}
+             whileHover={{ scale: 1.1, backgroundColor: '#00E676', color: '#050505', border: '1px solid transparent' }}
+             whileTap={{ scale: 0.95 }}
+             onClick={scrollToTop}
+             style={{
+               width: isMobile ? '80px' : '120px',
+               height: isMobile ? '80px' : '120px',
+               borderRadius: '50%',
+               border: '1px solid rgba(255,255,255,0.2)',
+               backgroundColor: 'rgba(255,255,255,0.02)',
+               color: '#f8f8f8',
+               display: 'flex',
+               alignItems: 'center',
+               justifyContent: 'center',
+               cursor: 'pointer',
+               transition: 'background-color 0.4s, color 0.4s, border 0.4s',
+               backdropFilter: 'blur(10px)'
+             }}
+          >
+             <motion.span animate={{ y: [-4, 0, -4] }} transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }} style={{ ...INTER, fontSize: isMobile ? '24px' : '32px' }}>
+               ↑
+             </motion.span>
+          </motion.button>
+
         </div>
 
-        {/* Copyright with fade animation */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.4, delay: 0.7 }}
-          style={{ ...MONO, fontSize: '10px', letterSpacing: '0.18em', color: '#555', textTransform: 'uppercase' }}
-        >
-          &#169; 2025 ADLUME. All rights reserved.
-        </motion.p>
-      </motion.div>
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={inView ? { scaleX: 1 } : { scaleX: 0 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+          style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.1)', transformOrigin: 'left', marginBottom: '48px' }}
+        />
 
-      {/* Back to top link */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={inView ? { opacity: 1 } : {}}
-        transition={{ duration: 0.4, delay: 0.8 }}
-        style={{ marginTop: '40px', textAlign: 'center' }}
-      >
-        <motion.button
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          whileHover={{ y: -4 }}
-          style={{ ...MONO, fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#C8C4B8', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', margin: '0 auto' }}
+        {/* Bottom utility row */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'center', gap: '32px' }}
         >
-          <motion.span
-            animate={{ y: [-2, 2, -2] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ fontSize: '14px' }}
-          >
-            ↑
-          </motion.span>
-          Back to Top
-        </motion.button>
-      </motion.div>
+          {/* Brand Mark */}
+          <div style={{ ...SYNE, fontSize: '24px', fontWeight: 600, color: '#f8f8f8', letterSpacing: '0.05em' }}>
+            ADLUME<span style={{ color: '#00E676' }}>.</span>
+          </div>
+
+          {/* Social Links */}
+          <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap' }}>
+            {HANDLES.map(({ label, href }, i) => (
+              <motion.a
+                key={label}
+                href={href}
+                whileHover={{ color: '#00E676', y: -2 }}
+                style={{ ...INTER, fontSize: '13px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#888888', textDecoration: 'none', transition: 'color 0.3s' }}
+              >
+                {label}
+              </motion.a>
+            ))}
+          </div>
+
+          <p style={{ ...INTER, fontSize: '11px', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase' }}>
+            © {new Date().getFullYear()} ADLUME STUDIO. <br /> All rights reserved.
+          </p>
+        </motion.div>
+
+      </div>
     </footer>
   );
 }

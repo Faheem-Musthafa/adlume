@@ -18,7 +18,7 @@ export default function OfferCard() {
     >
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "10px" }}>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", fontWeight: 600, color: "#111", lineHeight: 1.4 }}>
+        <p style={{ fontFamily: "'Inter', sans-sans-serif", fontSize: "12px", fontWeight: 600, color: "#111", lineHeight: 1.4 }}>
           This Special Offer<br />Just for You!
         </p>
         <button
@@ -73,8 +73,8 @@ export default function OfferCard() {
             />
           </div>
           <div>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", fontWeight: 600, color: "#111", lineHeight: 1.3 }}>Monthly Plan</p>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11.5px", color: "#333", lineHeight: 1.3 }}>
+            <p style={{ fontFamily: "'Inter', sans-sans-serif", fontSize: "12px", fontWeight: 600, color: "#111", lineHeight: 1.3 }}>Monthly Plan</p>
+            <p style={{ fontFamily: "'Inter', sans-sans-serif", fontSize: "11.5px", color: "#333", lineHeight: 1.3 }}>
               $1000{" "}
               <span style={{ color: "#16a34a", fontWeight: 600, fontSize: "10px" }}>-10%</span>
             </p>
@@ -101,7 +101,7 @@ export default function OfferCard() {
       </div>
 
       {/* Valid text */}
-      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "9.5px", color: "#aaa", marginTop: "7px", paddingLeft: "2px" }}>
+      <p style={{ fontFamily: "'Inter', sans-sans-serif", fontSize: "9.5px", color: "#aaa", marginTop: "7px", paddingLeft: "2px" }}>
         *Valid until March 15th
       </p>
     </div>

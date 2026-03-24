@@ -11,17 +11,17 @@ const NAV = [
   { id: 'contact',      label: 'Contact',     number: '06' },
 ];
 
-const MONO = { fontFamily: "'DM Mono', monospace" };
+const MONO = { fontFamily: "'Inter', sans-serif" };
 
 function HamburgerIcon({ open }) {
   return (
     <div style={{ width: '20px', height: '14px', position: 'relative', cursor: 'pointer' }}>
       <motion.span animate={{ rotate: open ? 45 : 0, y: open ? 6 : 0 }} transition={{ duration: 0.25 }}
-        style={{ display: 'block', position: 'absolute', top: 0, left: 0, right: 0, height: '1px', backgroundColor: '#1A1A1A', transformOrigin: 'center' }} />
+        style={{ display: 'block', position: 'absolute', top: 0, left: 0, right: 0, height: '1px', backgroundColor: '#f8f8f8', transformOrigin: 'center' }} />
       <motion.span animate={{ opacity: open ? 0 : 1 }} transition={{ duration: 0.2 }}
-        style={{ display: 'block', position: 'absolute', top: '6px', left: 0, right: 0, height: '1px', backgroundColor: '#1A1A1A' }} />
+        style={{ display: 'block', position: 'absolute', top: '6px', left: 0, right: 0, height: '1px', backgroundColor: '#f8f8f8' }} />
       <motion.span animate={{ rotate: open ? -45 : 0, y: open ? -6 : 0 }} transition={{ duration: 0.25 }}
-        style={{ display: 'block', position: 'absolute', top: '12px', left: 0, right: 0, height: '1px', backgroundColor: '#1A1A1A', transformOrigin: 'center' }} />
+        style={{ display: 'block', position: 'absolute', top: '12px', left: 0, right: 0, height: '1px', backgroundColor: '#f8f8f8', transformOrigin: 'center' }} />
     </div>
   );
 }
@@ -46,11 +46,11 @@ export default function Sidebar({ activeSection }) {
         {/* Topbar */}
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, height: '56px',
-          backgroundColor: '#F8F6F1', borderBottom: '1px solid #D4D0C8',
+          backgroundColor: '#050505', borderBottom: '1px solid #333333',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '0 24px', zIndex: 200,
         }}>
-          <button onClick={() => scrollTo('hero')} style={{ ...MONO, fontSize: '11px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#1A1A1A', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+          <button onClick={() => scrollTo('hero')} style={{ ...MONO, fontSize: '11px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#f8f8f8', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
             ADLUME
           </button>
           <button onClick={() => setMobileOpen(o => !o)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }} aria-label="Toggle menu">
@@ -65,7 +65,7 @@ export default function Sidebar({ activeSection }) {
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
               onClick={() => setMobileOpen(false)}
-              style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(26,26,26,0.4)', zIndex: 210 }}
+              style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(248, 248, 248,0.4)', zIndex: 210 }}
             />
           )}
         </AnimatePresence>
@@ -78,7 +78,7 @@ export default function Sidebar({ activeSection }) {
               transition={{ type: 'spring', stiffness: 320, damping: 36 }}
               style={{
                 position: 'fixed', top: 0, right: 0, bottom: 0, width: '260px',
-                backgroundColor: '#F8F6F1', borderLeft: '1px solid #D4D0C8',
+                backgroundColor: '#050505', borderLeft: '1px solid #333333',
                 zIndex: 220, display: 'flex', flexDirection: 'column', padding: '56px 28px 40px',
               }}
             >
@@ -90,17 +90,17 @@ export default function Sidebar({ activeSection }) {
                       ...MONO, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       height: '52px', padding: '0 8px', background: 'none', border: 'none',
                       cursor: 'pointer', fontSize: '12px', letterSpacing: '0.14em', textTransform: 'uppercase',
-                      color: isActive ? '#1A1A1A' : '#C8C4B8', borderBottom: '1px solid #F0EDE8',
+                      color: isActive ? '#f8f8f8' : '#888888', borderBottom: '1px solid #F0EDE8',
                     }}>
                       <span>{label}</span>
-                      <span style={{ fontSize: '9px', color: '#D4D0C8' }}>{number}</span>
+                      <span style={{ fontSize: '9px', color: '#333333' }}>{number}</span>
                     </button>
                   );
                 })}
               </div>
               <button onClick={() => scrollTo('contact')} style={{
                 ...MONO, fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase',
-                color: '#1A1A1A', background: 'none', border: 'none', borderBottom: '1px solid #1A1A1A',
+                color: '#f8f8f8', background: 'none', border: 'none', borderBottom: '1px solid #f8f8f8',
                 paddingBottom: '2px', cursor: 'pointer', alignSelf: 'flex-start',
               }}>
                 Say Hello →
@@ -124,10 +124,10 @@ export default function Sidebar({ activeSection }) {
         display: 'flex',
         flexDirection: 'column',
         padding: '40px 28px',
-        borderRight: '1px solid #D4D0C8',
-        backgroundColor: '#F8F6F1',
+        borderRight: '1px solid #333333',
+        backgroundColor: '#050505',
         zIndex: 100,
-        boxShadow: '4px 0 12px rgba(26,26,26,0.03)',
+        boxShadow: '4px 0 12px rgba(248, 248, 248,0.03)',
       }}
     >
       {/* Logo */}
@@ -141,7 +141,7 @@ export default function Sidebar({ activeSection }) {
           fontSize: '10px',
           letterSpacing: '0.28em',
           textTransform: 'uppercase',
-          color: '#1A1A1A',
+          color: '#f8f8f8',
           background: 'none',
           border: 'none',
           cursor: 'pointer',
@@ -166,7 +166,7 @@ export default function Sidebar({ activeSection }) {
             width: '5px',
             height: '5px',
             borderRadius: '50%',
-            backgroundColor: '#1A1A1A',
+            backgroundColor: '#f8f8f8',
             pointerEvents: 'none',
           }}
         />
@@ -199,7 +199,7 @@ export default function Sidebar({ activeSection }) {
                 fontSize: '11px',
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: isActive ? '#1A1A1A' : '#C8C4B8',
+                color: isActive ? '#f8f8f8' : '#888888',
                 transition: 'color 0.25s ease',
                 position: 'relative',
               }}
@@ -213,7 +213,7 @@ export default function Sidebar({ activeSection }) {
                 transition={{ duration: 0.2 }}
                 style={{
                   fontSize: '8px',
-                  color: '#C8C4B8',
+                  color: '#888888',
                   letterSpacing: '0.1em',
                 }}
               >
@@ -235,10 +235,10 @@ export default function Sidebar({ activeSection }) {
           fontSize: '10px',
           letterSpacing: '0.2em',
           textTransform: 'uppercase',
-          color: '#1A1A1A',
+          color: '#f8f8f8',
           background: 'none',
           border: 'none',
-          borderBottom: '1px solid #1A1A1A',
+          borderBottom: '1px solid #f8f8f8',
           paddingBottom: '2px',
           cursor: 'pointer',
           alignSelf: 'flex-start',

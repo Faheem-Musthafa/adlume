@@ -17,7 +17,7 @@ export default function ScrollProgress() {
         left: 0,
         right: 0,
         height: '2px',
-        background: 'linear-gradient(90deg, #1A1A1A 0%, #C8C4B8 100%)',
+        background: 'linear-gradient(90deg, #f8f8f8 0%, #888888 100%)',
         transformOrigin: '0%',
         scaleX,
         zIndex: 9999,

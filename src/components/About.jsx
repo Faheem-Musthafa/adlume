@@ -1,9 +1,9 @@
 import { useRef, useState, useEffect } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
 
-const SERIF = { fontFamily: "'Playfair Display', serif" };
-const MONO  = { fontFamily: "'DM Mono', monospace" };
+const SYNE = { fontFamily: "'Syne', sans-serif" };
+const INTER  = { fontFamily: "'Inter', sans-serif" };
 
 // Counter animation hook
 function useCounter(end, duration = 2000, shouldStart) {
@@ -19,7 +19,6 @@ function useCounter(end, duration = 2000, shouldStart) {
       if (!startTime) startTime = currentTime;
       const progress = Math.min((currentTime - startTime) / duration, 1);
       
-      // Ease out cubic
       const easeProgress = 1 - Math.pow(1 - progress, 3);
       setCount(Math.floor(end * easeProgress));
 
@@ -39,132 +38,105 @@ function useCounter(end, duration = 2000, shouldStart) {
 
 export default function About() {
   const ref    = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.25 });
+  const inView = useInView(ref, { once: true, amount: 0.2 });
   const isMobile = useWindowWidth() < 768;
-
-  const rise = (delay = 0) => ({
-    initial:    { opacity: 0, y: 24 },
-    animate:    inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1], delay },
-  });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  
+  // Kinetic typography translation
+  const xLeft = useTransform(scrollYProgress, [0, 1], ["0%", "-20%"]);
+  const xRight = useTransform(scrollYProgress, [0, 1], ["-20%", "0%"]);
+  
+  // Parallax for an abstract image
+  const imgY = useTransform(scrollYProgress, [0, 1], ["-20%", "20%"]);
 
   return (
     <section
       id="about"
       ref={ref}
-      style={{ padding: isMobile ? '64px 24px' : '120px 72px', backgroundColor: '#F8F6F1', borderTop: '1px solid #D4D0C8' }}
+      style={{ 
+        position: 'relative',
+        padding: isMobile ? '120px 0' : '200px 0', 
+        backgroundColor: '#f8f8f8', // High-end color inversion from the dark hero
+        color: '#050505',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
     >
-      {/* Section header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '72px' }}>
-        <motion.p {...rise(0)} style={{ ...MONO, fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#C8C4B8' }}>
-          02 — About
-        </motion.p>
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={inView ? { scaleX: 1 } : { scaleX: 0 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-          style={{ flex: 1, height: '1px', backgroundColor: '#D4D0C8', transformOrigin: 'left' }}
-        />
+      {/* Massive Kinetic Typography Background */}
+      <div style={{ position: 'relative', width: '100%', whiteSpace: 'nowrap', display: 'flex', flexDirection: 'column', gap: '2vw', marginBottom: '100px', pointerEvents: 'none' }}>
+        <motion.h2 style={{ ...SYNE, fontSize: 'clamp(80px, 15vw, 300px)', fontWeight: 800, textTransform: 'uppercase', lineHeight: 0.8, color: 'transparent', WebkitTextStroke: '2px rgba(5,5,5,0.1)', x: xLeft, margin: 0 }}>
+          NOT YOUR AVERAGE
+        </motion.h2>
+        <motion.h2 style={{ ...SYNE, fontSize: 'clamp(80px, 15vw, 300px)', fontWeight: 800, textTransform: 'uppercase', lineHeight: 0.8, color: '#050505', x: xRight, margin: 0 }}>
+          CREATIVE AGENCY
+        </motion.h2>
       </div>
 
-      {/* Two-column layout */}
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '72px 1fr', gap: '0', marginBottom: '80px', alignItems: 'start' }}>
-        {/* Left: vertical section counter */}
-        <div style={{ display: isMobile ? 'none' : 'flex', justifyContent: 'center', paddingTop: '12px' }}>
-          <span
-            style={{
-              writingMode: 'vertical-lr',
-              transform: 'rotate(180deg)',
-              ...SERIF,
-              fontSize: '18px',
-              fontStyle: 'italic',
-              color: '#D4D0C8',
-              letterSpacing: '0.05em',
-              userSelect: 'none',
-            }}
-          >
-            — 01
-          </span>
+      <div style={{ maxWidth: '1600px', width: '100%', margin: '0 auto', padding: isMobile ? '0 24px' : '0 8vw', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '80px', position: 'relative', zIndex: 10 }}>
+        
+        {/* Left Column: Abstract Parallax Image */}
+        <div style={{ flex: 1, position: 'relative', height: isMobile ? '60vh' : '90vh', overflow: 'hidden', backgroundColor: '#e0e0e0' }}>
+           <motion.img 
+             src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=90&w=1400&auto=format&fit=crop"
+             alt="Creative Studio Abstract"
+             style={{ width: '100%', height: '140%', objectFit: 'cover', filter: 'grayscale(100%)', y: imgY }}
+           />
+           {/* Brutalist geometric overlay */}
+           <div style={{ position: 'absolute', top: '40px', left: '-40px', width: '200px', height: '2px', backgroundColor: '#00E676' }}></div>
         </div>
 
-        {/* Right: content */}
-        <div style={{ maxWidth: '640px' }}>
-          <motion.h2 {...rise(0.15)} style={{ ...SERIF, fontSize: '48px', fontWeight: 400, color: '#1A1A1A', lineHeight: 1.12, letterSpacing: '-0.02em', marginBottom: '32px' }}>
-            About the Studio
-          </motion.h2>
+        {/* Right Column: Editorial Text & Brutalist Stats */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+           
+           <motion.div
+             initial={{ opacity: 0, y: 30 }}
+             animate={inView ? { opacity: 1, y: 0 } : {}}
+             transition={{ duration: 0.8, delay: 0.2 }}
+           >
+              <h3 style={{ ...SYNE, fontSize: 'clamp(32px, 4vw, 56px)', fontWeight: 300, lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '40px' }}>
+                We engineer growth through <strong>subtraction.</strong> We build identities that disrupt and narratives that dominate.
+              </h3>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '40px', marginBottom: '80px' }}>
+                <p style={{ ...INTER, fontSize: '15px', lineHeight: 1.8, color: '#555', letterSpacing: '0.02em', margin: 0 }}>
+                  Founded on a simple thesis: impact comes from removing the unnecessary. We discard what doesn’t earn its place. Form follows function, but aesthetics govern emotional resonance.
+                </p>
+                <p style={{ ...INTER, fontSize: '15px', lineHeight: 1.8, color: '#555', letterSpacing: '0.02em', margin: 0 }}>
+                  We don't settle for templates or industry standards. We challenge assumptions, creating elegant, high-performance systems designed to scale visionary brands globally.
+                </p>
+              </div>
+           </motion.div>
 
-          <motion.p {...rise(0.25)} style={{ ...MONO, fontSize: '14px', lineHeight: 1.9, color: '#555', marginBottom: '24px', letterSpacing: '0.01em' }}>
-            Founded on the thesis that restraint is the hardest discipline in design,
-            we build visual identities and digital experiences for brands that want to
-            mean something.
-          </motion.p>
+           {/* Stats section completely stripped of borders and boxes */}
+           <motion.div
+             initial={{ opacity: 0 }}
+             animate={inView ? { opacity: 1 } : {}}
+             transition={{ duration: 0.8, delay: 0.4 }}
+             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '40px', borderTop: '2px solid #050505', paddingTop: '40px' }}
+           >
+              <StatCounter inView={inView} end={10} suffix="+" label="Years Active" />
+              <StatCounter inView={inView} end={150} suffix="+" label="Campaigns Built" />
+              <StatCounter inView={inView} end={40} suffix="+" label="Global Partners" />
+           </motion.div>
 
-          <motion.p {...rise(0.35)} style={{ ...MONO, fontSize: '14px', lineHeight: 1.9, color: '#555', letterSpacing: '0.01em' }}>
-            Our process begins where most agencies stop — after the brief. We interrogate
-            assumptions, challenge conventions, and discard anything that doesn't earn its
-            place. The result is work that ages well.
-          </motion.p>
         </div>
       </div>
-
-      {/* Pull-quote — breaks out of the column grid */}
-      <motion.blockquote
-        initial={{ opacity: 0, x: -40 }}
-        animate={inView ? { opacity: 1, x: 0 } : {}}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
-        style={{
-          ...SERIF,
-          fontSize: 'clamp(28px, 3.5vw, 48px)',
-          fontStyle: 'italic',
-          fontWeight: 400,
-          color: '#1A1A1A',
-          lineHeight: 1.25,
-          borderLeft: '2px solid #D4D0C8',
-          paddingLeft: '40px',
-          maxWidth: '820px',
-          marginLeft: '0',
-        }}
-      >
-        "Restraint is the hardest<br />discipline in design —<br />and the most powerful."
-      </motion.blockquote>
-
-      {/* Stats row with counter animations */}
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6, delay: 0.55 }}
-        style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? '32px' : '64px', marginTop: '80px', paddingTop: '48px', borderTop: '1px solid #D4D0C8' }}
-      >
-        <StatCounter inView={inView} end={8} suffix="+" label="Years of practice" delay={0.65} />
-        <StatCounter inView={inView} end={120} suffix="" label="Projects shipped" delay={0.75} />
-        <StatCounter inView={inView} end={34} suffix="" label="Brands built" delay={0.85} />
-      </motion.div>
     </section>
   );
 }
 
-// Stat counter component
-function StatCounter({ inView, end, suffix, label, delay }) {
-  const count = useCounter(end, 2000, inView);
-  const [isHovered, setIsHovered] = useState(false);
+function StatCounter({ inView, end, suffix, label }) {
+  const count = useCounter(end, 2500, inView);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{ position: 'relative', cursor: 'default' }}
-    >
-      <motion.p
-        animate={{ scale: isHovered ? 1.05 : 1 }}
-        transition={{ duration: 0.2 }}
-        style={{ ...SERIF, fontSize: '48px', fontWeight: 400, color: '#1A1A1A', lineHeight: 1, letterSpacing: '-0.02em', marginBottom: '8px' }}
-      >
-        {count}{suffix}
-      </motion.p>
-      <p style={{ ...MONO, fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#C8C4B8' }}>{label}</p>
-    </motion.div>
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <p style={{ ...SYNE, fontSize: 'clamp(60px, 6vw, 100px)', fontWeight: 800, color: '#050505', lineHeight: 0.9, letterSpacing: '-0.04em', margin: '0 0 16px 0' }}>
+        {count}<span style={{ color: '#00E676' }}>{suffix}</span>
+      </p>
+      <p style={{ ...INTER, fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#888888', fontWeight: 600, margin: 0 }}>
+        {label}
+      </p>
+    </div>
   );
 }
