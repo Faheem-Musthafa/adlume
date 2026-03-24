@@ -3,11 +3,27 @@ import { motion, AnimatePresence } from "framer-motion";
 import useWindowWidth from "../hooks/useWindowWidth";
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
+const DEFAULT_NAV_ITEMS = [
+  { id: "hero", label: "Home" },
+  { id: "about", label: "About" },
+  { id: "services", label: "Services" },
+  { id: "portfolio", label: "Portfolio" },
+  { id: "testimonials", label: "Testimonials" },
+  { id: "contact", label: "Contact" },
+];
 
-export default function Navbar({ activeSection }) {
+export default function Navbar({
+  activeSection,
+  navItems = DEFAULT_NAV_ITEMS,
+  brandLabel = "ADLUME",
+  philosophyText = "Digital experiences that leave a profound mark.",
+  socialLinks = [],
+  contactEmail = "hello@adlume.io",
+  contactPhone = "+1 (555) 000-0000",
+}) {
   const isMobile = useWindowWidth() < 860;
-  const sections = ["Home", "About", "Services", "Portfolio", "Testimonials", "Contact"];
   const [menuOpen, setMenuOpen] = useState(false);
+  const visibleSocialLinks = socialLinks.slice(0, 4);
 
   useEffect(() => {
     if (menuOpen) {
@@ -15,6 +31,10 @@ export default function Navbar({ activeSection }) {
     } else {
       document.body.style.overflow = "";
     }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [menuOpen]);
 
   return (
@@ -47,7 +67,7 @@ export default function Navbar({ activeSection }) {
           }}
         >
           <span style={{ ...SYNE, fontWeight: 800, fontSize: "20px", letterSpacing: "0.2em", textTransform: "uppercase" }}>
-            ADLUME
+            {brandLabel}
           </span>
         </div>
 
@@ -111,10 +131,10 @@ export default function Navbar({ activeSection }) {
             <div style={{ flex: 1.5, display: "flex", flexDirection: "column", justifyContent: "center", padding: isMobile ? "120px 24px 40px" : "0 8vw" }}>
               
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: isMobile ? "24px" : "16px" }}>
-                {sections.map((item, index) => {
-                  const id = item.toLowerCase();
+                {navItems.map(({ id, label }, index) => {
+                  const isActive = activeSection === id;
                   return (
-                    <div key={item} style={{ overflow: "hidden" }}>
+                    <div key={id} style={{ overflow: "hidden" }}>
                         <motion.li 
                           initial={{ y: "100%", opacity: 0 }}
                           animate={{ y: 0, opacity: 1 }}
@@ -135,7 +155,7 @@ export default function Navbar({ activeSection }) {
                               ...SYNE,
                               fontSize: isMobile ? "14vw" : "7vw",
                               fontWeight: 800,
-                              color: "#f8f8f8",
+                              color: isActive ? "#00E676" : "#f8f8f8",
                               textDecoration: "none",
                               textTransform: "uppercase",
                               lineHeight: 0.85,
@@ -143,16 +163,17 @@ export default function Navbar({ activeSection }) {
                               display: "inline-block",
                               transition: "color 0.3s ease, transform 0.3s ease",
                             }}
+                            aria-current={isActive ? "page" : undefined}
                             onMouseEnter={e => {
                                e.target.style.color = "#00E676";
                                e.target.style.transform = "translateX(20px)";
                             }}
                             onMouseLeave={e => {
-                               e.target.style.color = "#f8f8f8";
+                               e.target.style.color = isActive ? "#00E676" : "#f8f8f8";
                                e.target.style.transform = "translateX(0px)";
                             }}
                           >
-                            {item}
+                            {label}
                           </a>
                         </motion.li>
                     </div>
@@ -175,23 +196,32 @@ export default function Navbar({ activeSection }) {
                        Our Philosophy
                      </p>
                      <h3 style={{ ...SYNE, fontSize: "40px", fontStyle: "italic", fontWeight: 400, color: "#f8f8f8", lineHeight: 1.2, marginBottom: "64px" }}>
-                       Digital experiences that leave <br/> a profound mark.
+                       {philosophyText}
                      </h3>
                      
                      <div style={{ display: "flex", gap: "60px" }}>
                        <div>
                          <p style={{ ...SYNE, fontSize: "10px", letterSpacing: "0.2em", textTransform: "uppercase", color: "#888888", marginBottom: "16px" }}>Socials</p>
                          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px", ...SYNE, fontSize: "15px", color: "#f8f8f8" }}>
-                           <li style={{ cursor: "pointer" }}>Instagram</li>
-                           <li style={{ cursor: "pointer" }}>Twitter (X)</li>
-                           <li style={{ cursor: "pointer" }}>LinkedIn</li>
+                           {visibleSocialLinks.map(({ label, href }) => (
+                             <li key={label}>
+                               <a
+                                 href={href}
+                                 style={{ color: "inherit", textDecoration: "none" }}
+                                 target={href.startsWith("#") ? undefined : "_blank"}
+                                 rel={href.startsWith("#") ? undefined : "noreferrer"}
+                               >
+                                 {label}
+                               </a>
+                             </li>
+                           ))}
                          </ul>
                        </div>
                        <div>
                          <p style={{ ...SYNE, fontSize: "10px", letterSpacing: "0.2em", textTransform: "uppercase", color: "#888888", marginBottom: "16px" }}>Contact</p>
                          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px", ...SYNE, fontSize: "15px", color: "#f8f8f8" }}>
-                           <li>hello@adlume.io</li>
-                           <li>+1 (555) 000-0000</li>
+                           <li>{contactEmail}</li>
+                           <li>{contactPhone}</li>
                          </ul>
                        </div>
                      </div>

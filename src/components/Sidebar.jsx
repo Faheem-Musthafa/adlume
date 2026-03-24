@@ -171,7 +171,7 @@ export default function Sidebar({ activeSection }) {
           }}
         />
 
-        {NAV.map(({ id, label, number }, i) => {
+        {NAV.map(({ id, label, number }) => {
           const isActive = activeSection === id;
           const isHovered = hoveredItem === id;
           

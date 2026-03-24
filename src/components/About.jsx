@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
+import { useCmsSite } from '../context/useCmsSite';
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
 const INTER  = { fontFamily: "'Inter', sans-serif" };
@@ -40,6 +41,8 @@ export default function About() {
   const ref    = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.2 });
   const isMobile = useWindowWidth() < 768;
+  const { content } = useCmsSite();
+  const about = content.about;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   
   // Kinetic typography translation
@@ -66,10 +69,10 @@ export default function About() {
       {/* Massive Kinetic Typography Background */}
       <div style={{ position: 'relative', width: '100%', whiteSpace: 'nowrap', display: 'flex', flexDirection: 'column', gap: '2vw', marginBottom: '100px', pointerEvents: 'none' }}>
         <motion.h2 style={{ ...SYNE, fontSize: 'clamp(80px, 15vw, 300px)', fontWeight: 800, textTransform: 'uppercase', lineHeight: 0.8, color: 'transparent', WebkitTextStroke: '2px rgba(5,5,5,0.1)', x: xLeft, margin: 0 }}>
-          NOT YOUR AVERAGE
+          {about.backgroundLines[0]}
         </motion.h2>
         <motion.h2 style={{ ...SYNE, fontSize: 'clamp(80px, 15vw, 300px)', fontWeight: 800, textTransform: 'uppercase', lineHeight: 0.8, color: '#050505', x: xRight, margin: 0 }}>
-          CREATIVE AGENCY
+          {about.backgroundLines[1]}
         </motion.h2>
       </div>
 
@@ -78,8 +81,8 @@ export default function About() {
         {/* Left Column: Abstract Parallax Image */}
         <div style={{ flex: 1, position: 'relative', height: isMobile ? '60vh' : '90vh', overflow: 'hidden', backgroundColor: '#e0e0e0' }}>
            <motion.img 
-             src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=90&w=1400&auto=format&fit=crop"
-             alt="Creative Studio Abstract"
+             src={about.imageUrl}
+             alt={about.imageAlt}
              style={{ width: '100%', height: '140%', objectFit: 'cover', filter: 'grayscale(100%)', y: imgY }}
            />
            {/* Brutalist geometric overlay */}
@@ -95,15 +98,15 @@ export default function About() {
              transition={{ duration: 0.8, delay: 0.2 }}
            >
               <h3 style={{ ...SYNE, fontSize: 'clamp(32px, 4vw, 56px)', fontWeight: 300, lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '40px' }}>
-                We engineer growth through <strong>subtraction.</strong> We build identities that disrupt and narratives that dominate.
+                {about.heading}
               </h3>
               
               <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '40px', marginBottom: '80px' }}>
                 <p style={{ ...INTER, fontSize: '15px', lineHeight: 1.8, color: '#555', letterSpacing: '0.02em', margin: 0 }}>
-                  Founded on a simple thesis: impact comes from removing the unnecessary. We discard what doesn’t earn its place. Form follows function, but aesthetics govern emotional resonance.
+                  {about.paragraphs[0]}
                 </p>
                 <p style={{ ...INTER, fontSize: '15px', lineHeight: 1.8, color: '#555', letterSpacing: '0.02em', margin: 0 }}>
-                  We don't settle for templates or industry standards. We challenge assumptions, creating elegant, high-performance systems designed to scale visionary brands globally.
+                  {about.paragraphs[1]}
                 </p>
               </div>
            </motion.div>
@@ -115,9 +118,15 @@ export default function About() {
              transition={{ duration: 0.8, delay: 0.4 }}
              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '40px', borderTop: '2px solid #050505', paddingTop: '40px' }}
            >
-              <StatCounter inView={inView} end={10} suffix="+" label="Years Active" />
-              <StatCounter inView={inView} end={150} suffix="+" label="Campaigns Built" />
-              <StatCounter inView={inView} end={40} suffix="+" label="Global Partners" />
+              {about.stats.map((stat) => (
+                <StatCounter
+                  key={stat.label}
+                  inView={inView}
+                  end={stat.value}
+                  suffix={stat.suffix}
+                  label={stat.label}
+                />
+              ))}
            </motion.div>
 
         </div>

@@ -1,20 +1,33 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
+import { useCmsSite } from '../context/useCmsSite';
+import { createLeadSubmission } from '../lib/supabaseCms';
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
-const INTER  = { fontFamily: "'Inter', sans-serif" };
+const INTER = { fontFamily: "'Inter', sans-serif" };
+
+const INITIAL_FIELDS = {
+  name: '',
+  email: '',
+  company: '',
+  website: '',
+  service: '',
+  budget: '',
+  timeline: '',
+  honey: '',
+};
 
 function FloatField({ label, type = 'text', value, onChange, error, delay = 0, inView }) {
   const [focused, setFocused] = useState(false);
   const floated = focused || value.length > 0;
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay }}
-      style={{ position: 'relative', marginBottom: '48px', width: '100%' }}
+      style={{ position: 'relative', marginBottom: '40px', width: '100%' }}
     >
       <label
         style={{
@@ -59,7 +72,83 @@ function FloatField({ label, type = 'text', value, onChange, error, delay = 0, i
           animate={{ opacity: 1, y: 0 }}
           style={{ ...INTER, fontSize: '9px', letterSpacing: '0.1em', color: '#ff1744', marginTop: '8px', textTransform: 'uppercase' }}
         >
-           {error}
+          {error}
+        </motion.p>
+      )}
+    </motion.div>
+  );
+}
+
+function LeadSelect({ label, value, onChange, error, options, placeholder = 'Select one', delay = 0, inView }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, delay }}
+      style={{ marginBottom: '40px', width: '100%' }}
+    >
+      <label
+        style={{
+          ...INTER,
+          display: 'block',
+          fontSize: '10px',
+          letterSpacing: '0.18em',
+          textTransform: 'uppercase',
+          color: error ? '#ff1744' : '#888888',
+          marginBottom: '14px',
+        }}
+      >
+        {label}
+      </label>
+      <div style={{ position: 'relative' }}>
+        <select
+          value={value}
+          onChange={onChange}
+          style={{
+            ...INTER,
+            width: '100%',
+            padding: '0 28px 16px 0',
+            border: 'none',
+            borderBottom: `1px solid ${error ? '#ff1744' : 'rgba(255,255,255,0.1)'}`,
+            outline: 'none',
+            background: 'transparent',
+            color: value ? '#f8f8f8' : '#888888',
+            fontSize: '18px',
+            appearance: 'none',
+            WebkitAppearance: 'none',
+            MozAppearance: 'none',
+          }}
+        >
+          <option value="" disabled style={{ backgroundColor: '#111111', color: '#888888' }}>
+            {placeholder}
+          </option>
+          {options.map((option) => (
+            <option key={option} value={option} style={{ backgroundColor: '#111111', color: '#f8f8f8' }}>
+              {option}
+            </option>
+          ))}
+        </select>
+        <span
+          style={{
+            position: 'absolute',
+            right: 0,
+            top: '50%',
+            transform: 'translateY(-70%)',
+            color: error ? '#ff1744' : '#888888',
+            pointerEvents: 'none',
+            fontSize: '14px',
+          }}
+        >
+          ▾
+        </span>
+      </div>
+      {error && (
+        <motion.p
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          style={{ ...INTER, fontSize: '9px', letterSpacing: '0.1em', color: '#ff1744', marginTop: '8px', textTransform: 'uppercase' }}
+        >
+          {error}
         </motion.p>
       )}
     </motion.div>
@@ -67,72 +156,135 @@ function FloatField({ label, type = 'text', value, onChange, error, delay = 0, i
 }
 
 export default function Contact() {
-  const ref    = useRef(null);
+  const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.1 });
   const isMobile = useWindowWidth() < 768;
+  const { content, configured } = useCmsSite();
+  const leadForm = content.leadForm;
+  const serviceOptions = content.services.items.map((service) => service.name);
 
-  const [fields, setFields] = useState({ name: '', email: '', company: '' });
+  const [fields, setFields] = useState(INITIAL_FIELDS);
   const [message, setMessage] = useState('');
   const [msgFocused, setMsgFocused] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  
-  const MAX = 500;
+  const [submitError, setSubmitError] = useState('');
+  const [submitMode, setSubmitMode] = useState('cms');
 
-  const set = (k) => (e) => {
-    setFields((f) => ({ ...f, [k]: e.target.value }));
-    if (errors[k]) setErrors((e) => ({ ...e, [k]: null }));
+  const MAX = 700;
+
+  const setField = (key) => (event) => {
+    setFields((current) => ({ ...current, [key]: event.target.value }));
+    if (submitError) {
+      setSubmitError('');
+    }
+    if (errors[key]) {
+      setErrors((current) => ({ ...current, [key]: null }));
+    }
   };
 
   const validate = () => {
-    const newErrors = {};
-    if (!fields.name.trim()) newErrors.name = 'Name is required';
+    const nextErrors = {};
+
+    if (!fields.name.trim()) nextErrors.name = 'Name is required';
     if (!fields.email.trim()) {
-      newErrors.email = 'Email is required';
+      nextErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
-      newErrors.email = 'Enter a valid email';
+      nextErrors.email = 'Enter a valid email';
     }
-    if (!message.trim()) newErrors.message = 'Message is required';
-    return newErrors;
+    if (!fields.company.trim()) nextErrors.company = 'Company is required';
+    if (!fields.service) nextErrors.service = 'Choose a service';
+    if (!fields.budget) nextErrors.budget = 'Choose a budget range';
+    if (!message.trim()) nextErrors.message = 'Brief is required';
+
+    return nextErrors;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const newErrors = validate();
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (fields.honey.trim()) {
       return;
     }
-    
+
+    const nextErrors = validate();
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsSubmitting(false);
-    setSubmitted(true);
-    
-    setTimeout(() => {
-      setFields({ name: '', email: '', company: '' });
+    setSubmitError('');
+
+    try {
+      if (configured) {
+        await createLeadSubmission({
+          name: fields.name.trim(),
+          email: fields.email.trim(),
+          company: fields.company.trim(),
+          website: fields.website.trim(),
+          service: fields.service,
+          budget: fields.budget,
+          timeline: fields.timeline || 'Not provided',
+          brief: message.trim(),
+        });
+        setSubmitMode('cms');
+      } else {
+        const subject = encodeURIComponent(
+          `Lead intake: ${fields.service}${fields.company.trim() ? ` / ${fields.company.trim()}` : ''}`
+        );
+        const body = encodeURIComponent(
+          [
+            'New lead intake',
+            '',
+            `Name: ${fields.name.trim()}`,
+            `Work email: ${fields.email.trim()}`,
+            `Company: ${fields.company.trim()}`,
+            `Website / funnel: ${fields.website.trim() || 'Not provided'}`,
+            `Primary need: ${fields.service}`,
+            `Budget range: ${fields.budget}`,
+            `Timeline: ${fields.timeline || 'Not provided'}`,
+            '',
+            'Lead brief:',
+            message.trim(),
+          ].join('\n')
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        window.location.href = `mailto:${leadForm.contactEmail}?subject=${subject}&body=${body}`;
+        setSubmitMode('mailto');
+      }
+
+      setSubmitted(true);
+      setFields(INITIAL_FIELDS);
       setMessage('');
-      setSubmitted(false);
-    }, 4000);
+      setErrors({});
+      setTimeout(() => {
+        setSubmitted(false);
+      }, 4000);
+    } catch (error) {
+      setSubmitError(error.message || 'Something went wrong while submitting your lead.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <section
       id="contact"
       ref={ref}
-      style={{ 
-        padding: isMobile ? '80px 24px' : '160px 48px', 
-        backgroundColor: '#050505', 
+      style={{
+        padding: isMobile ? '80px 24px' : '160px 48px',
+        backgroundColor: '#050505',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        overflow: 'hidden'
+        overflow: 'hidden',
       }}
     >
-      {/* Background Glow */}
-      <motion.div 
+      <motion.div
         animate={{ scale: [1, 1.1, 1], opacity: [0.1, 0.2, 0.1] }}
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
         style={{
@@ -169,7 +321,7 @@ export default function Contact() {
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
-              transition={{ duration: 0.7, type: "spring", bounce: 0.5 }}
+              transition={{ duration: 0.7, type: 'spring', bounce: 0.5 }}
               style={{
                 width: '80px',
                 height: '80px',
@@ -192,90 +344,132 @@ export default function Contact() {
               transition={{ duration: 0.4, delay: 0.2 }}
               style={{ ...SYNE, fontSize: 'clamp(40px, 5vw, 64px)', fontWeight: 400, color: '#f8f8f8', marginBottom: '16px' }}
             >
-              Message Delivered
+              {submitMode === 'cms' ? leadForm.successTitle : leadForm.mailFallbackTitle}
             </motion.h3>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.3 }}
-              style={{ ...INTER, fontSize: '15px', color: '#888888', letterSpacing: '0.1em' }}
+              style={{ ...INTER, fontSize: '15px', color: '#888888', letterSpacing: '0.1em', textAlign: 'center', maxWidth: '34rem' }}
             >
-              We'll get back to you within 24 hours.
+              {submitMode === 'cms' ? leadForm.successMessage : leadForm.mailFallbackMessage}
             </motion.p>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div style={{ maxWidth: '1200px', width: '100%', zIndex: 1, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '80px' }}>
-        
-        {/* Left Column: Header & Info */}
         <div style={{ flex: 1 }}>
-          <motion.div 
-             initial={{ opacity: 0, scale: 0.9 }}
-             animate={inView ? { opacity: 1, scale: 1 } : {}}
-             transition={{ duration: 0.5 }}
-             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.02)', backdropFilter: 'blur(10px)', marginBottom: '40px' }}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={inView ? { opacity: 1, scale: 1 } : {}}
+            transition={{ duration: 0.5 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.02)', backdropFilter: 'blur(10px)', marginBottom: '40px' }}
           >
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#00E676' }} />
             <span style={{ ...INTER, fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#888888' }}>
-              Connect
+              {leadForm.eyebrow}
             </span>
           </motion.div>
-          
+
           <motion.h2
             initial={{ opacity: 0, y: 32 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            style={{ ...SYNE, fontSize: 'clamp(64px, 8vw, 120px)', fontWeight: 400, color: '#f8f8f8', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '48px' }}
+            style={{ ...SYNE, fontSize: 'clamp(64px, 8vw, 120px)', fontWeight: 400, color: '#f8f8f8', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '32px' }}
           >
-            Let's <br/><span style={{ color: 'transparent', WebkitTextStroke: '1px #f8f8f8', fontStyle: 'italic' }}>collaborate.</span>
+            {leadForm.titlePrefix} <br /><span style={{ color: 'transparent', WebkitTextStroke: '1px #f8f8f8', fontStyle: 'italic' }}>{leadForm.titleAccent}</span>
           </motion.h2>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.2 }}
-            style={{ ...INTER, fontSize: '18px', color: '#888888', lineHeight: 1.8, maxWidth: '400px', marginBottom: '40px' }}
+            style={{ ...INTER, fontSize: '18px', color: '#888888', lineHeight: 1.8, maxWidth: '420px', marginBottom: '32px' }}
           >
-            Whether you have a specific project in mind or just want to explore possibilities, we are ready to listen.
+            {leadForm.description}
           </motion.p>
-          
+
+          <motion.ul
+            initial={{ opacity: 0, y: 20 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            style={{ listStyle: 'none', padding: 0, margin: '0 0 40px 0', display: 'flex', flexDirection: 'column', gap: '18px', maxWidth: '420px' }}
+          >
+            {leadForm.benefits.map((benefit) => (
+              <li key={benefit} style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#00E676', flexShrink: 0, marginTop: '10px' }} />
+                <span style={{ ...INTER, fontSize: '15px', color: '#b4b4b4', lineHeight: 1.8 }}>{benefit}</span>
+              </li>
+            ))}
+          </motion.ul>
+
           <motion.div initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ delay: 0.4 }} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <a href="mailto:hello@adlume.com" style={{ ...INTER, fontSize: '14px', color: '#00E676', textDecoration: 'none', letterSpacing: '0.1em' }}>HELLO@ADLUME.COM</a>
-            <span style={{ ...INTER, fontSize: '14px', color: '#888888', letterSpacing: '0.1em' }}>+91 98765 43210</span>
+            <a href={`mailto:${leadForm.contactEmail}`} style={{ ...INTER, fontSize: '14px', color: '#00E676', textDecoration: 'none', letterSpacing: '0.1em' }}>{leadForm.contactEmail.toUpperCase()}</a>
+            <span style={{ ...INTER, fontSize: '14px', color: '#888888', letterSpacing: '0.1em' }}>{leadForm.helperText}</span>
           </motion.div>
         </div>
 
-        {/* Right Column: Form */}
         <div style={{ flex: 1 }}>
           <form onSubmit={handleSubmit} style={{ background: 'rgba(255,255,255,0.02)', padding: isMobile ? '32px 24px' : '56px', borderRadius: '32px', border: '1px solid rgba(255,255,255,0.05)', backdropFilter: 'blur(20px)' }}>
-            <FloatField label="Full Name" value={fields.name} onChange={set('name')} error={errors.name} delay={0.2} inView={inView} />
-            <FloatField label="Email Address" type="email" value={fields.email} onChange={set('email')} error={errors.email} delay={0.3} inView={inView} />
-            <FloatField label="Company / Organization" value={fields.company} onChange={set('company')} delay={0.4} inView={inView} />
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={fields.honey}
+              onChange={setField('honey')}
+              aria-hidden="true"
+              style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', height: 0, width: 0 }}
+            />
 
-            <motion.div 
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? '0' : '24px' }}>
+              <FloatField label="Full Name" value={fields.name} onChange={setField('name')} error={errors.name} delay={0.2} inView={inView} />
+              <FloatField label="Work Email" type="email" value={fields.email} onChange={setField('email')} error={errors.email} delay={0.25} inView={inView} />
+              <FloatField label="Company" value={fields.company} onChange={setField('company')} error={errors.company} delay={0.3} inView={inView} />
+              <FloatField label="Website / Funnel" value={fields.website} onChange={setField('website')} delay={0.35} inView={inView} />
+              <LeadSelect label="Primary Need" value={fields.service} onChange={setField('service')} error={errors.service} options={serviceOptions} placeholder={leadForm.servicePlaceholder} delay={0.4} inView={inView} />
+              <LeadSelect label="Budget Range" value={fields.budget} onChange={setField('budget')} error={errors.budget} options={leadForm.budgetOptions} placeholder={leadForm.servicePlaceholder} delay={0.45} inView={inView} />
+            </div>
+
+            <LeadSelect label="Timeline" value={fields.timeline} onChange={setField('timeline')} options={leadForm.timelineOptions} placeholder={leadForm.servicePlaceholder} delay={0.5} inView={inView} />
+
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              style={{ position: 'relative', marginBottom: '48px' }}
+              transition={{ duration: 0.5, delay: 0.55 }}
+              style={{ position: 'relative', marginBottom: '40px' }}
             >
               <label style={{ ...INTER, position: 'absolute', top: message.length > 0 || msgFocused ? '-10px' : '20px', fontSize: message.length > 0 || msgFocused ? '10px' : '14px', letterSpacing: '0.18em', textTransform: 'uppercase', color: errors.message ? '#ff1744' : (message.length > 0 || msgFocused ? '#00E676' : '#888888'), transition: 'all 0.3s ease', pointerEvents: 'none' }}>
-                Project Details
+                Lead Brief
               </label>
               <textarea
-                rows={4}
+                rows={5}
                 maxLength={MAX}
                 value={message}
-                onChange={(e) => { setMessage(e.target.value); if (errors.message) setErrors((e) => ({ ...e, message: null })); }}
+                onChange={(event) => {
+                  setMessage(event.target.value);
+                  if (submitError) {
+                    setSubmitError('');
+                  }
+                  if (errors.message) {
+                    setErrors((current) => ({ ...current, message: null }));
+                  }
+                }}
                 onFocus={() => setMsgFocused(true)}
                 onBlur={() => setMsgFocused(false)}
                 style={{ ...INTER, display: 'block', width: '100%', marginTop: '20px', padding: '16px 0', border: 'none', borderBottom: `1px solid ${errors.message ? '#ff1744' : (msgFocused ? '#00E676' : 'rgba(255,255,255,0.1)')}`, outline: 'none', background: 'transparent', fontSize: '18px', color: '#f8f8f8', resize: 'none', lineHeight: 1.8, transition: 'border-color 0.3s ease', boxShadow: msgFocused ? '0 10px 20px -10px rgba(0,230,118,0.1)' : 'none' }}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', gap: '16px' }}>
                 {errors.message && (<span style={{ ...INTER, fontSize: '9px', letterSpacing: '0.1em', color: '#ff1744', textTransform: 'uppercase' }}>{errors.message}</span>)}
                 <span style={{ ...INTER, fontSize: '10px', letterSpacing: '0.1em', color: '#888888', marginLeft: 'auto' }}>{message.length}/{MAX}</span>
               </div>
             </motion.div>
+
+            {submitError && (
+              <p style={{ ...INTER, fontSize: '12px', lineHeight: 1.6, color: '#ff8a80', margin: '0 0 20px 0' }}>
+                {submitError}
+              </p>
+            )}
 
             <motion.button
               type="submit"
@@ -287,7 +481,7 @@ export default function Contact() {
               whileTap={{ scale: isSubmitting ? 1 : 0.95 }}
               style={{ ...INTER, fontSize: '13px', fontWeight: 600, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#050505', backgroundColor: '#00E676', border: 'none', padding: '18px 40px', borderRadius: '100px', cursor: isSubmitting ? 'not-allowed' : 'pointer', opacity: isSubmitting ? 0.7 : 1, transition: 'all 0.3s ease', width: '100%', display: 'flex', justifyContent: 'center' }}
             >
-              {isSubmitting ? 'Transmitting...' : 'Send Inquiry →'}
+              {isSubmitting ? leadForm.submittingLabel : leadForm.submitLabel}
             </motion.button>
           </form>
         </div>

@@ -1,16 +1,10 @@
 import { useRef, useState } from 'react';
-import { motion, useInView, useScroll, useTransform } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
+import { useCmsSite } from '../context/useCmsSite';
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
 const INTER  = { fontFamily: "'Inter', sans-serif" };
-
-const PROJECTS = [
-  { id: 1, title: 'FORMA',  year: '2024', category: 'Campaign', desc: 'A global product launch and influencer campaign', tags: 'Campaign / Social', img: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1400&h=1000&fit=crop&q=90' },
-  { id: 2, title: 'LINES',  year: '2024', category: 'Digital',  desc: 'High-conversion growth funnel and editorial platform', tags: 'Web / Growth', img: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=1400&h=1000&fit=crop&q=90' },
-  { id: 3, title: 'STILL',  year: '2023', category: 'Motion',   desc: 'Award-winning narrative TVC and digital video ad', tags: 'Film / Ads', img: 'https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?w=1400&h=1000&fit=crop&q=90' },
-  { id: 4, title: 'DEPTH',  year: '2024', category: 'Branding', desc: 'Complete brand positioning and visual identity overhaul', tags: 'Brand / Strategy', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1400&h=1000&fit=crop&q=90' },
-];
 
 function ProjectCard({ project, index, inView, isMobile }) {
   const [hovered, setHovered] = useState(false);
@@ -121,6 +115,8 @@ export default function Portfolio() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.05 });
   const isMobile = useWindowWidth() < 768;
+  const { content } = useCmsSite();
+  const portfolio = content.portfolio;
 
   return (
     <section
@@ -146,7 +142,7 @@ export default function Portfolio() {
           >
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#00E676' }} />
             <span style={{ ...INTER, fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#888888' }}>
-              Featured Campaigns
+              {portfolio.eyebrow}
             </span>
           </motion.div>
           
@@ -156,12 +152,12 @@ export default function Portfolio() {
             transition={{ duration: 0.7, delay: 0.2 }}
             style={{ ...SYNE, fontSize: 'clamp(44px, 6vw, 80px)', fontWeight: 400, color: '#f8f8f8', lineHeight: 1.1, letterSpacing: '-0.02em', maxWidth: '800px' }}
           >
-            Our signatures of <br/> <span style={{ fontStyle: 'italic', WebkitTextStroke: '1px rgba(255,255,255,0.4)', color: 'transparent' }}>market disruption.</span>
+            {portfolio.title} <br/> <span style={{ fontStyle: 'italic', WebkitTextStroke: '1px rgba(255,255,255,0.4)', color: 'transparent' }}>{portfolio.accent}</span>
           </motion.h2>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {PROJECTS.map((project, index) => (
+          {portfolio.items.map((project, index) => (
             <ProjectCard key={project.id} project={project} index={index} inView={inView} isMobile={isMobile} />
           ))}
         </div>
@@ -192,7 +188,7 @@ export default function Portfolio() {
                backdropFilter: 'blur(10px)'
              }}
           >
-            View All Campaigns
+            {portfolio.buttonLabel}
             <motion.span animate={{ x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}>→</motion.span>
           </motion.button>
         </div>

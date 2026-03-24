@@ -1,27 +1,10 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
+import { useCmsSite } from '../context/useCmsSite';
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
 const INTER  = { fontFamily: "'Inter', sans-serif" };
-
-const TESTIMONIALS = [
-  {
-    quote: 'They approached our brand brief not as a job, but as an argument worth having. The rigour of their process is matched only by the elegance of the outcome.',
-    name:  'SARAH CHEN',
-    role:  'Chief Brand Officer, Meridian Group',
-  },
-  {
-    quote: 'Working with this studio forced us to articulate what we actually stood for — not just what we wanted to look like. That is rare.',
-    name:  'JAMES OKAFOR',
-    role:  'Founder, Ledge Capital',
-  },
-  {
-    quote: 'The design is so quiet it is loud. Everyone who sees our new identity asks the same question: who did this?',
-    name:  'AMELIE NORTH',
-    role:  'Creative Director, Folio Press',
-  },
-];
 
 export default function Testimonials() {
   const ref      = useRef(null);
@@ -29,19 +12,37 @@ export default function Testimonials() {
   const [idx, setIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const isMobile = useWindowWidth() < 768;
+  const { content } = useCmsSite();
+  const testimonials = content.testimonials;
+  const items = testimonials.items;
+  const activeIndex = items.length === 0 ? 0 : idx % items.length;
 
-  const prev = () => setIdx((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
-  const next = () => setIdx((i) => (i + 1) % TESTIMONIALS.length);
+  const prev = useCallback(() => {
+    setIdx((current) => (current - 1 + items.length) % items.length);
+  }, [items.length]);
+
+  const next = useCallback(() => {
+    setIdx((current) => (current + 1) % items.length);
+  }, [items.length]);
 
   // Keyboard navigation
   useEffect(() => {
+    if (!inView) return undefined;
+
     const handler = (e) => {
+      const target = e.target;
+      const isEditable =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName));
+
+      if (isEditable) return;
       if (e.key === 'ArrowLeft')  prev();
       if (e.key === 'ArrowRight') next();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, []);
+  }, [inView, next, prev]);
 
   // Auto-advance every 6 seconds when not paused
   useEffect(() => {
@@ -50,7 +51,11 @@ export default function Testimonials() {
       next();
     }, 6000);
     return () => clearInterval(interval);
-  }, [isPaused, inView, idx]);
+  }, [isPaused, inView, idx, items.length, next]);
+
+  if (items.length === 0) {
+    return null;
+  }
 
   return (
     <section
@@ -76,7 +81,7 @@ export default function Testimonials() {
           >
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#00E676' }} />
             <span style={{ ...INTER, fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#888888' }}>
-              Words From Partners
+              {testimonials.eyebrow}
             </span>
           </motion.div>
         </div>
@@ -104,7 +109,7 @@ export default function Testimonials() {
                 marginBottom: '48px',
               }}
             >
-              &ldquo;{TESTIMONIALS[idx].quote}&rdquo;
+              &ldquo;{items[activeIndex].quote}&rdquo;
             </motion.blockquote>
           </AnimatePresence>
 
@@ -117,10 +122,10 @@ export default function Testimonials() {
               transition={{ duration: 0.4, delay: 0.1 }}
             >
               <p style={{ ...INTER, fontSize: '14px', fontWeight: 600, color: '#00E676', letterSpacing: '0.12em', marginBottom: '8px', textTransform: 'uppercase' }}>
-                {TESTIMONIALS[idx].name}
+                {items[activeIndex].name}
               </p>
               <p style={{ ...INTER, fontSize: '11px', letterSpacing: '0.15em', color: '#888888', textTransform: 'uppercase' }}>
-                {TESTIMONIALS[idx].role}
+                {items[activeIndex].role}
               </p>
             </motion.div>
           </AnimatePresence>
@@ -137,17 +142,17 @@ export default function Testimonials() {
             </motion.button>
 
             <div style={{ display: 'flex', gap: '12px' }}>
-              {TESTIMONIALS.map((_, i) => (
+              {items.map((item, i) => (
                 <motion.button
-                  key={i}
+                  key={item.name}
                   onClick={() => setIdx(i)}
                   whileHover={{ scale: 1.5 }}
                   whileTap={{ scale: 0.8 }}
                   style={{ 
-                    width: i === idx ? '24px' : '8px', 
+                    width: i === activeIndex ? '24px' : '8px', 
                     height: '8px', 
                     borderRadius: '4px', 
-                    backgroundColor: i === idx ? '#00E676' : 'rgba(255,255,255,0.2)', 
+                    backgroundColor: i === activeIndex ? '#00E676' : 'rgba(255,255,255,0.2)', 
                     border: 'none',
                     padding: 0, 
                     cursor: 'pointer', 

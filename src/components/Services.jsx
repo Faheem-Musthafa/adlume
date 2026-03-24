@@ -2,49 +2,17 @@ import { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import useWindowWidth from '../hooks/useWindowWidth';
+import { useCmsSite } from '../context/useCmsSite';
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
 const INTER  = { fontFamily: "'Inter', sans-serif" };
-
-const SERVICES = [
-  { 
-    id: 'brand-strategy',
-    num: '01', 
-    name: 'Brand Strategy',   
-    desc: 'Identity systems built for market dominance',
-    fullDesc: 'We architect brand foundations that disrupt. Through strategic positioning, audience research, and visual systems, we create coherent narratives that capture entire market shares.',
-    img: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=1200&auto=format&fit=crop'
-  },
-  { 
-    id: 'webdesign',
-    num: '02', 
-    name: 'Digital Platforms',    
-    desc: 'Experiences that engage, convert, and scale',
-    fullDesc: 'We design digital marketing architectures that marry data and emotion. From high-conversion SaaS landing pages to fully immersive WebGL omni-channel funnels.',
-    img: 'https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=1200&auto=format&fit=crop'
-  },
-  { 
-    id: 'content-creation',
-    num: '03', 
-    name: 'Motion Content',    
-    desc: 'Narrative told through compelling media',
-    fullDesc: 'From viral micro-content to premium cinematic brand films, we use storytelling and advanced 3D motion graphics to create deep emotional resonance with your audience.',
-    img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1200&auto=format&fit=crop'
-  },
-  { 
-    id: 'seo',
-    num: '04', 
-    name: 'Growth & SEO',      
-    desc: 'Flawless execution of organic reach',
-    fullDesc: 'We build robust, scalable growth architectures. Utilizing incredibly fast modern stacks and surgical keyword targeting, our SEO engineering brings visionary brands to page one.',
-    img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop'
-  },
-];
 
 export default function Services() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.1 });
   const isMobile = useWindowWidth() < 768;
+  const { content } = useCmsSite();
+  const services = content.services;
 
   return (
     <section
@@ -68,7 +36,7 @@ export default function Services() {
         >
           <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#00E676' }} />
           <span style={{ ...INTER, fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#888888' }}>
-            Expertise
+            {services.eyebrow}
           </span>
         </motion.div>
         
@@ -78,20 +46,37 @@ export default function Services() {
           transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           style={{ ...SYNE, fontSize: 'clamp(50px, 8vw, 120px)', fontWeight: 800, color: '#f8f8f8', lineHeight: 0.9, letterSpacing: '0.02em', margin: 0, textTransform: 'uppercase' }}
         >
-          Disciplines of <br/> <span style={{ color: 'transparent', WebkitTextStroke: '2px rgba(255,255,255,0.4)' }}>Influence</span>
+          {services.titleLines.map((line, index) => (
+            <span
+              key={`${line}-${index}`}
+              style={{
+                display: 'block',
+                color: index === services.outlinedLineIndex ? 'transparent' : '#f8f8f8',
+                WebkitTextStroke: index === services.outlinedLineIndex ? '2px rgba(255,255,255,0.4)' : undefined,
+              }}
+            >
+              {line}
+            </span>
+          ))}
         </motion.h2>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-        {SERVICES.map((service, index) => (
-          <ServiceRow key={service.num} service={service} index={index} isMobile={isMobile} />
+        {services.items.map((service, index) => (
+          <ServiceRow
+            key={service.id}
+            service={service}
+            index={index}
+            isMobile={isMobile}
+            isLast={index === services.items.length - 1}
+          />
         ))}
       </div>
     </section>
   );
 }
 
-function ServiceRow({ service, index, isMobile }) {
+function ServiceRow({ service, isMobile, isLast }) {
   const [hovered, setHovered] = useState(false);
   const navigate = useNavigate();
 
@@ -102,7 +87,7 @@ function ServiceRow({ service, index, isMobile }) {
       onClick={() => navigate(`/services/${service.id}`)}
       style={{
         borderTop: '1px solid rgba(255,255,255,0.1)',
-        borderBottom: index === 3 ? '1px solid rgba(255,255,255,0.1)' : 'none',
+        borderBottom: isLast ? '1px solid rgba(255,255,255,0.1)' : 'none',
         padding: isMobile ? '40px 24px' : '60px 8vw',
         cursor: 'pointer',
         position: 'relative',

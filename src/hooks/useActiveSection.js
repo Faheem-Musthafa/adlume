@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 export default function useActiveSection(ids) {
-  const [active, setActive] = useState(ids[0]);
+  const idsKey = ids.join('|');
+  const observedIds = useMemo(() => (idsKey ? idsKey.split('|') : []), [idsKey]);
+  const [active, setActive] = useState(observedIds[0]);
 
   useEffect(() => {
-    const observers = ids.map((id) => {
+    const observers = observedIds.map((id) => {
       const el = document.getElementById(id);
       if (!el) return null;
       const observer = new IntersectionObserver(
@@ -16,7 +18,7 @@ export default function useActiveSection(ids) {
     }).filter(Boolean);
 
     return () => observers.forEach((o) => o.disconnect());
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [observedIds]);
 
-  return active;
+  return observedIds.includes(active) ? active : observedIds[0];
 }

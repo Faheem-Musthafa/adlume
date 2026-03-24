@@ -1,21 +1,17 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
+import { useCmsSite } from '../context/useCmsSite';
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
 const INTER  = { fontFamily: "'Inter', sans-serif" };
-
-const HANDLES = [
-  { label: 'Instagram', href: '#' },
-  { label: 'Behance',   href: '#' },
-  { label: 'LinkedIn',  href: '#' },
-  { label: 'Twitter',   href: '#' },
-];
 
 export default function Footer() {
   const ref    = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.2 });
   const isMobile = useWindowWidth() < 768;
+  const { content } = useCmsSite();
+  const footer = content.footer;
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -62,10 +58,10 @@ export default function Footer() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
             <p style={{ ...SYNE, fontSize: 'clamp(48px, 8vw, 100px)', fontWeight: 400, color: '#f8f8f8', lineHeight: 1, letterSpacing: '-0.03em' }}>
-              Where Vision
+              {footer.line1}
             </p>
             <p style={{ ...SYNE, fontSize: 'clamp(48px, 8vw, 100px)', fontWeight: 300, fontStyle: 'italic', color: '#00E676', lineHeight: 1, letterSpacing: '-0.03em' }}>
-              meets precision.
+              {footer.line2}
             </p>
           </motion.div>
 
@@ -115,16 +111,18 @@ export default function Footer() {
         >
           {/* Brand Mark */}
           <div style={{ ...SYNE, fontSize: '24px', fontWeight: 600, color: '#f8f8f8', letterSpacing: '0.05em' }}>
-            ADLUME<span style={{ color: '#00E676' }}>.</span>
+            {footer.brand}<span style={{ color: '#00E676' }}>.</span>
           </div>
 
           {/* Social Links */}
           <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap' }}>
-            {HANDLES.map(({ label, href }, i) => (
+            {footer.socialLinks.map(({ label, href }) => (
               <motion.a
                 key={label}
                 href={href}
                 whileHover={{ color: '#00E676', y: -2 }}
+                target={href.startsWith('#') ? undefined : '_blank'}
+                rel={href.startsWith('#') ? undefined : 'noreferrer'}
                 style={{ ...INTER, fontSize: '13px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#888888', textDecoration: 'none', transition: 'color 0.3s' }}
               >
                 {label}
@@ -133,7 +131,7 @@ export default function Footer() {
           </div>
 
           <p style={{ ...INTER, fontSize: '11px', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase' }}>
-            © {new Date().getFullYear()} ADLUME STUDIO. <br /> All rights reserved.
+            © {new Date().getFullYear()} {footer.copyrightName}. <br /> All rights reserved.
           </p>
         </motion.div>
 
