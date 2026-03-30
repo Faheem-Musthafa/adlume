@@ -20,3 +20,5 @@ Notes:
 - Media uploads go to the public `cms-media` bucket.
 - The storage bucket should be created from the Supabase Dashboard instead of inserting into `storage.buckets` manually.
 - The public site falls back to local default content until Supabase is configured.
+
+hi
