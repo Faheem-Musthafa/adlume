@@ -188,6 +188,41 @@ export async function claimAdminAccess(user) {
   }
 }
 
+/* ─── Client Feedbacks ────────────────────────────────────────── */
+export async function submitClientFeedback(payload) {
+  const client = ensureClient();
+  const { error } = await client.from('client_feedbacks').insert(payload);
+  if (error) throw error;
+}
+
+export async function fetchClientFeedbacks() {
+  const client = ensureClient();
+  const { data, error } = await client
+    .from('client_feedbacks')
+    .select('id, client_name, client_role, company, project, rating, quote, published, created_at')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function updateClientFeedback(id, updates) {
+  const client = ensureClient();
+  const { error } = await client
+    .from('client_feedbacks')
+    .update(updates)
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteClientFeedback(id) {
+  const client = ensureClient();
+  const { error } = await client
+    .from('client_feedbacks')
+    .delete()
+    .eq('id', id);
+  if (error) throw error;
+}
+
 export async function uploadCmsAsset(file, folder = 'uploads') {
   const client = ensureClient();
   const filePath = `${folder}/${Date.now()}-${sanitizeFileName(file.name)}`;

@@ -79,8 +79,8 @@ export default function About() {
       <div style={{ maxWidth: '1600px', width: '100%', margin: '0 auto', padding: isMobile ? '0 24px' : '0 8vw', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '80px', position: 'relative', zIndex: 10 }}>
         
         {/* Left Column: Abstract Parallax Image */}
-        <div style={{ flex: 1, position: 'relative', height: isMobile ? '60vh' : '90vh', overflow: 'hidden', backgroundColor: '#e0e0e0' }}>
-           <motion.img 
+        <div style={{ flex: 1, position: 'relative', height: isMobile ? '60vh' : '80vh', overflow: 'hidden', backgroundColor: '#e0e0e0' }}>
+           <motion.img
              src={about.imageUrl}
              alt={about.imageAlt}
              style={{ width: '100%', height: '140%', objectFit: 'cover', filter: 'grayscale(100%)', y: imgY }}
@@ -89,7 +89,7 @@ export default function About() {
            <div style={{ position: 'absolute', top: '40px', left: '-40px', width: '200px', height: '2px', backgroundColor: '#00E676' }}></div>
         </div>
 
-        {/* Right Column: Editorial Text & Brutalist Stats */}
+        {/* Right Column: Editorial Text */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
            
            <motion.div
@@ -101,7 +101,7 @@ export default function About() {
                 {about.heading}
               </h3>
               
-              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '40px', marginBottom: '80px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '40px' }}>
                 <p style={{ ...INTER, fontSize: '15px', lineHeight: 1.8, color: '#555', letterSpacing: '0.02em', margin: 0 }}>
                   {about.paragraphs[0]}
                 </p>
@@ -111,26 +111,37 @@ export default function About() {
               </div>
            </motion.div>
 
-           {/* Stats section completely stripped of borders and boxes */}
-           <motion.div
-             initial={{ opacity: 0 }}
-             animate={inView ? { opacity: 1 } : {}}
-             transition={{ duration: 0.8, delay: 0.4 }}
-             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '40px', borderTop: '2px solid #050505', paddingTop: '40px' }}
-           >
-              {about.stats.map((stat) => (
-                <StatCounter
-                  key={stat.label}
-                  inView={inView}
-                  end={stat.value}
-                  suffix={stat.suffix}
-                  label={stat.label}
-                />
-              ))}
-           </motion.div>
-
         </div>
       </div>
+
+      {/* Full-width Stats Row */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={inView ? { opacity: 1 } : {}}
+        transition={{ duration: 0.8, delay: 0.4 }}
+        style={{
+          maxWidth: '1600px',
+          width: '100%',
+          margin: '80px auto 0',
+          padding: isMobile ? '40px 24px 0' : '40px 8vw 0',
+          display: 'grid',
+          gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)',
+          gap: '40px',
+          borderTop: '2px solid #050505',
+          position: 'relative',
+          zIndex: 10,
+        }}
+      >
+        {about.stats.map((stat) => (
+          <StatCounter
+            key={stat.label}
+            inView={inView}
+            end={stat.value}
+            suffix={stat.suffix}
+            label={stat.label}
+          />
+        ))}
+      </motion.div>
     </section>
   );
 }

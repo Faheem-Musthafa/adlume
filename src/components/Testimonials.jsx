@@ -62,7 +62,7 @@ export default function Testimonials() {
       id="testimonials"
       ref={ref}
       style={{ 
-        padding: isMobile ? '80px 24px' : '160px 48px', 
+        padding: isMobile ? '60px 24px' : '100px 48px',
         backgroundColor: '#111111', 
         display: 'flex',
         flexDirection: 'column',
@@ -72,7 +72,7 @@ export default function Testimonials() {
       }}
     >
       <div style={{ maxWidth: '1200px', width: '100%', position: 'relative', zIndex: 1 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '80px', textAlign: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '40px', textAlign: 'center' }}>
           <motion.div 
              initial={{ opacity: 0, scale: 0.9 }}
              animate={inView ? { opacity: 1, scale: 1 } : {}}

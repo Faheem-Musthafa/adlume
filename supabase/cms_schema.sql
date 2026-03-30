@@ -219,3 +219,58 @@ begin
     raise notice 'Storage schema is not available yet. Create the cms-media bucket in Supabase Dashboard > Storage, then rerun the storage policy block if needed.';
   end if;
 end $$;
+
+/* ─── Client Feedback / Testimonials ──────────────────────────── */
+create table if not exists public.client_feedbacks (
+  id          uuid primary key default gen_random_uuid(),
+  client_name text not null,
+  client_role text,
+  company     text,
+  project     text,
+  rating      smallint not null check (rating between 1 and 5),
+  quote       text not null,
+  published   boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists client_feedbacks_created_at_idx
+  on public.client_feedbacks (created_at desc);
+
+alter table public.client_feedbacks enable row level security;
+
+/* Anyone (anon) can submit a feedback */
+drop policy if exists "Anyone can submit feedback" on public.client_feedbacks;
+create policy "Anyone can submit feedback"
+on public.client_feedbacks
+for insert
+to anon, authenticated
+with check (
+  char_length(trim(client_name)) > 0
+  and char_length(trim(quote)) > 0
+  and rating between 1 and 5
+);
+
+/* Only published feedbacks are publicly readable */
+drop policy if exists "Published feedbacks are public" on public.client_feedbacks;
+create policy "Published feedbacks are public"
+on public.client_feedbacks
+for select
+to anon, authenticated
+using (published = true or (select public.is_admin()));
+
+/* Admins can update (toggle published, edit) */
+drop policy if exists "Admins can update feedbacks" on public.client_feedbacks;
+create policy "Admins can update feedbacks"
+on public.client_feedbacks
+for update
+to authenticated
+using ((select public.is_admin()))
+with check ((select public.is_admin()));
+
+/* Admins can delete */
+drop policy if exists "Admins can delete feedbacks" on public.client_feedbacks;
+create policy "Admins can delete feedbacks"
+on public.client_feedbacks
+for delete
+to authenticated
+using ((select public.is_admin()));

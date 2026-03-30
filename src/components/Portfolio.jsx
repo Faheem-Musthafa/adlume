@@ -124,7 +124,7 @@ export default function Portfolio() {
       ref={ref}
       style={{
         backgroundColor: '#050505',
-        padding: isMobile ? '80px 0' : '160px 0',
+        padding: isMobile ? '60px 0' : '100px 0',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -133,7 +133,7 @@ export default function Portfolio() {
     >
       <div style={{ maxWidth: '1400px', width: '100%', padding: '0 48px' }}>
         
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '100px', textAlign: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '60px', textAlign: 'center' }}>
           <motion.div 
              initial={{ opacity: 0, scale: 0.9 }}
              animate={inView ? { opacity: 1, scale: 1 } : {}}

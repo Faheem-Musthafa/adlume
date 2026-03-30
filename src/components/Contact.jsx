@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
 import { useCmsSite } from '../context/useCmsSite';
@@ -80,13 +80,34 @@ function FloatField({ label, type = 'text', value, onChange, error, delay = 0, i
 }
 
 function LeadSelect({ label, value, onChange, error, options, placeholder = 'Select one', delay = 0, inView }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  /* close on outside click */
+  useEffect(() => {
+    const handler = (e) => { if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const accentColor = '#00E676';
+  const hasValue = Boolean(value);
+
+  const handleSelect = (option) => {
+    /* LeadSelect receives a synthetic-event-like handler (setField returns e => …) */
+    onChange({ target: { value: option } });
+    setOpen(false);
+  };
+
   return (
     <motion.div
+      ref={containerRef}
       initial={{ opacity: 0, y: 20 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay }}
-      style={{ marginBottom: '40px', width: '100%' }}
+      style={{ marginBottom: '40px', width: '100%', position: 'relative' }}
     >
+      {/* label */}
       <label
         style={{
           ...INTER,
@@ -94,54 +115,99 @@ function LeadSelect({ label, value, onChange, error, options, placeholder = 'Sel
           fontSize: '10px',
           letterSpacing: '0.18em',
           textTransform: 'uppercase',
-          color: error ? '#ff1744' : '#888888',
+          color: error ? '#ff1744' : (open ? accentColor : '#888888'),
           marginBottom: '14px',
+          transition: 'color 0.3s ease',
         }}
       >
         {label}
       </label>
-      <div style={{ position: 'relative' }}>
-        <select
-          value={value}
-          onChange={onChange}
-          style={{
-            ...INTER,
-            width: '100%',
-            padding: '0 28px 16px 0',
-            border: 'none',
-            borderBottom: `1px solid ${error ? '#ff1744' : 'rgba(255,255,255,0.1)'}`,
-            outline: 'none',
-            background: 'transparent',
-            color: value ? '#f8f8f8' : '#888888',
-            fontSize: '18px',
-            appearance: 'none',
-            WebkitAppearance: 'none',
-            MozAppearance: 'none',
-          }}
-        >
-          <option value="" disabled style={{ backgroundColor: '#111111', color: '#888888' }}>
-            {placeholder}
-          </option>
-          {options.map((option) => (
-            <option key={option} value={option} style={{ backgroundColor: '#111111', color: '#f8f8f8' }}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <span
-          style={{
-            position: 'absolute',
-            right: 0,
-            top: '50%',
-            transform: 'translateY(-70%)',
-            color: error ? '#ff1744' : '#888888',
-            pointerEvents: 'none',
-            fontSize: '14px',
-          }}
-        >
-          ▾
-        </span>
-      </div>
+
+      {/* trigger button */}
+      <button
+        type="button"
+        onClick={() => setOpen((p) => !p)}
+        style={{
+          ...INTER,
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '0 0 16px 0',
+          border: 'none',
+          borderBottom: `1px solid ${error ? '#ff1744' : (open ? accentColor : 'rgba(255,255,255,0.1)')}`,
+          outline: 'none',
+          background: 'transparent',
+          color: hasValue ? '#f8f8f8' : '#888888',
+          fontSize: '18px',
+          cursor: 'pointer',
+          textAlign: 'left',
+          transition: 'border-color 0.3s ease, color 0.3s ease',
+          boxShadow: open ? '0 10px 20px -10px rgba(0,230,118,0.1)' : 'none',
+        }}
+      >
+        <span>{hasValue ? value : placeholder}</span>
+        <span style={{ fontSize: '12px', color: open ? accentColor : '#888888', transition: 'transform 0.3s ease, color 0.3s ease', display: 'inline-block', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>▾</span>
+      </button>
+
+      {/* dropdown panel */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scaleY: 0.9 }}
+            animate={{ opacity: 1, y: 0, scaleY: 1 }}
+            exit={{ opacity: 0, y: -8, scaleY: 0.9 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            style={{
+              position: 'absolute',
+              top: 'calc(100% + 8px)',
+              left: 0,
+              right: 0,
+              zIndex: 100,
+              background: 'rgba(15,15,15,0.96)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: '12px',
+              backdropFilter: 'blur(20px)',
+              overflow: 'hidden',
+              boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
+              transformOrigin: 'top center',
+            }}
+          >
+            {options.map((option, i) => {
+              const selected = option === value;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => handleSelect(option)}
+                  style={{
+                    ...INTER,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    padding: '14px 20px',
+                    background: selected ? 'rgba(0,230,118,0.08)' : 'transparent',
+                    border: 'none',
+                    borderBottom: i < options.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none',
+                    color: selected ? accentColor : '#d0d0d0',
+                    fontSize: '15px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'background 0.15s ease, color 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => { if (!selected) { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.color = '#f8f8f8'; } }}
+                  onMouseLeave={(e) => { if (!selected) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#d0d0d0'; } }}
+                >
+                  <span>{option}</span>
+                  {selected && <span style={{ fontSize: '13px', color: accentColor }}>✓</span>}
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {error && (
         <motion.p
           initial={{ opacity: 0, y: -4 }}
@@ -252,8 +318,17 @@ export default function Contact() {
         );
 
         await new Promise((resolve) => setTimeout(resolve, 400));
-        window.location.href = `mailto:${leadForm.contactEmail}?subject=${subject}&body=${body}`;
-        setSubmitMode('mailto');
+        /* Validate CMS-supplied email before injecting into mailto: URI to
+           prevent header injection if the CMS value is ever compromised. */
+        const safeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadForm.contactEmail ?? '')
+          ? leadForm.contactEmail
+          : '';
+        if (safeEmail) {
+          window.location.href = `mailto:${safeEmail}?subject=${subject}&body=${body}`;
+          setSubmitMode('mailto');
+        } else {
+          console.warn('[Contact] contactEmail from CMS failed validation; mailto skipped.');
+        }
       }
 
       setSubmitted(true);

@@ -16,6 +16,7 @@ import useActiveSection from "./hooks/useActiveSection";
 import ServiceWorks from "./pages/ServiceWorks";
 import { useCmsSite } from "./context/useCmsSite";
 import Admin from "./pages/Admin";
+import Feedback from "./pages/Feedback";
 
 function upsertMeta(selector, attributes) {
   let tag = document.head.querySelector(selector);
@@ -90,7 +91,7 @@ function Home() {
 export default function App() {
   const location = useLocation();
   const { content } = useCmsSite();
-  const isAdminRoute = location.pathname === "/admin";
+  const isAdminRoute = location.pathname === "/admin" || location.pathname === "/feedback";
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -105,6 +106,9 @@ export default function App() {
       infinite: false,
     });
 
+    // Immediately jump to top on every route change
+    lenis.scrollTo(0, { immediate: true });
+
     let frameId = 0;
 
     function raf(time) {
@@ -118,7 +122,7 @@ export default function App() {
       cancelAnimationFrame(frameId);
       lenis.destroy();
     };
-  }, []);
+  }, [location.pathname]);
 
   useEffect(() => {
     const siteSettings = content.siteSettings;
@@ -189,6 +193,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/services/:id" element={<ServiceWorks />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/feedback" element={<Feedback />} />
         </Routes>
       </div>
     </>
