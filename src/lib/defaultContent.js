@@ -259,10 +259,10 @@ export const DEFAULT_SITE_CONTENT = {
     brand: 'ADLUME',
     copyrightName: 'ADLUME STUDIO',
     socialLinks: [
-      { label: 'Instagram', href: '#' },
-      { label: 'Behance', href: '#' },
-      { label: 'LinkedIn', href: '#' },
-      { label: 'Twitter', href: '#' },
+      { label: 'Instagram', href: '#', icon: 'instagram' },
+      { label: 'X', href: '#', icon: 'x' },
+      { label: 'Facebook', href: '#', icon: 'facebook' },
+      { label: 'LinkedIn', href: '#', icon: 'linkedin' },
     ],
   },
 };

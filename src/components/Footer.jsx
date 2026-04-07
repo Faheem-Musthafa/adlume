@@ -2,9 +2,20 @@ import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import useWindowWidth from '../hooks/useWindowWidth';
 import { useCmsSite } from '../context/useCmsSite';
+import { FaInstagram, FaLinkedinIn, FaXTwitter, FaFacebookF } from "react-icons/fa6";
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
 const INTER  = { fontFamily: "'Inter', sans-serif" };
+
+const getSocialIcon = (iconName) => {
+  const icons = {
+    instagram: FaInstagram,
+    x: FaXTwitter,
+    facebook: FaFacebookF,
+    linkedin: FaLinkedinIn,
+  };
+  return icons[iconName?.toLowerCase()] || null;
+};
 
 export default function Footer() {
   const ref    = useRef(null);
@@ -115,19 +126,29 @@ export default function Footer() {
           </div>
 
           {/* Social Links */}
-          <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap' }}>
-            {footer.socialLinks.map(({ label, href }) => (
-              <motion.a
-                key={label}
-                href={href}
-                whileHover={{ color: '#00E676', y: -2 }}
-                target={href.startsWith('#') ? undefined : '_blank'}
-                rel={href.startsWith('#') ? undefined : 'noreferrer'}
-                style={{ ...INTER, fontSize: '13px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#888888', textDecoration: 'none', transition: 'color 0.3s' }}
-              >
-                {label}
-              </motion.a>
-            ))}
+          <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
+            {footer.socialLinks.map(({ label, href, icon }) => {
+              const IconComponent = getSocialIcon(icon);
+              return (
+                <motion.a
+                  key={label}
+                  href={href}
+                  whileHover={{ color: '#00E676', y: -2 }}
+                  target={href.startsWith('#') ? undefined : '_blank'}
+                  rel={href.startsWith('#') ? undefined : 'noreferrer'}
+                  style={{ 
+                    color: '#888888', 
+                    textDecoration: 'none', 
+                    transition: 'color 0.3s',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  {IconComponent ? <IconComponent size={22} /> : label}
+                </motion.a>
+              );
+            })}
           </div>
 
           <p style={{ ...INTER, fontSize: '11px', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase' }}>

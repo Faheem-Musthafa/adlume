@@ -50,7 +50,14 @@ export default function Hero() {
 
       {/* Main Massive Content */}
       <motion.div 
-        style={{ zIndex: 10, y: yText, opacity, pointerEvents: 'none' }}
+        style={{ 
+          zIndex: 10, 
+          y: yText, 
+          opacity, 
+          pointerEvents: 'none',
+          maxWidth: isMobile ? '100%' : '60%',
+          alignSelf: 'flex-start'
+        }}
       >
          <motion.div
            initial={{ opacity: 0, x: -50 }}
@@ -83,15 +90,15 @@ export default function Hero() {
                   transition={{ duration: 1.2, delay: 0.3 + (index * 0.1), ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     ...SYNE,
-                    fontSize: 'clamp(60px, 12vw, 240px)',
+                    fontSize: isMobile ? 'clamp(40px, 10vw, 70px)' : 'clamp(70px, 8vw, 140px)',
                     fontWeight: 800,
                     color: isOutlined ? 'transparent' : '#f8f8f8',
-                    WebkitTextStroke: isOutlined ? (isMobile ? '1px rgba(248, 248, 248, 0.6)' : '3px rgba(248, 248, 248, 0.6)') : undefined,
+                    WebkitTextStroke: isOutlined ? (isMobile ? '1px rgba(248, 248, 248, 0.6)' : '2px rgba(248, 248, 248, 0.6)') : undefined,
                     lineHeight: 0.85,
                     margin: 0,
                     textTransform: 'uppercase',
                     letterSpacing: '-0.03em',
-                    paddingLeft: isOutlined && !isMobile ? '15vw' : '0',
+                    paddingLeft: '0',
                   }}
                 >
                   {line}

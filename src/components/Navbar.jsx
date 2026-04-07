@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import useWindowWidth from "../hooks/useWindowWidth";
+import { FaInstagram, FaLinkedinIn, FaXTwitter, FaFacebookF } from "react-icons/fa6";
 
 const SYNE = { fontFamily: "'Syne', sans-serif" };
 const DEFAULT_NAV_ITEMS = [
@@ -11,6 +12,16 @@ const DEFAULT_NAV_ITEMS = [
   { id: "testimonials", label: "Testimonials" },
   { id: "contact", label: "Contact" },
 ];
+
+const getSocialIcon = (iconName) => {
+  const icons = {
+    instagram: FaInstagram,
+    x: FaXTwitter,
+    facebook: FaFacebookF,
+    linkedin: FaLinkedinIn,
+  };
+  return icons[iconName?.toLowerCase()] || null;
+};
 
 export default function Navbar({
   activeSection,
@@ -202,20 +213,32 @@ export default function Navbar({
                      <div style={{ display: "flex", gap: "60px" }}>
                        <div>
                          <p style={{ ...SYNE, fontSize: "10px", letterSpacing: "0.2em", textTransform: "uppercase", color: "#888888", marginBottom: "16px" }}>Socials</p>
-                         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px", ...SYNE, fontSize: "15px", color: "#f8f8f8" }}>
-                           {visibleSocialLinks.map(({ label, href }) => (
-                             <li key={label}>
-                               <a
-                                 href={href}
-                                 style={{ color: "inherit", textDecoration: "none" }}
-                                 target={href.startsWith("#") ? undefined : "_blank"}
-                                 rel={href.startsWith("#") ? undefined : "noreferrer"}
-                               >
-                                 {label}
-                               </a>
-                             </li>
-                           ))}
-                         </ul>
+                         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", gap: "16px", alignItems: "center" }}>
+                            {visibleSocialLinks.map(({ label, href, icon }) => {
+                              const IconComponent = getSocialIcon(icon);
+                              return (
+                                <li key={label}>
+                                  <a
+                                    href={href}
+                                    style={{ 
+                                      color: "#f8f8f8", 
+                                      textDecoration: "none",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      transition: "color 0.3s ease",
+                                    }}
+                                    target={href.startsWith("#") ? undefined : "_blank"}
+                                    rel={href.startsWith("#") ? undefined : "noreferrer"}
+                                    onMouseEnter={(e) => e.currentTarget.style.color = "#00E676"}
+                                    onMouseLeave={(e) => e.currentTarget.style.color = "#f8f8f8"}
+                                  >
+                                    {IconComponent ? <IconComponent size={20} /> : label}
+                                  </a>
+                                </li>
+                              );
+                            })}
+                          </ul>
                        </div>
                        <div>
                          <p style={{ ...SYNE, fontSize: "10px", letterSpacing: "0.2em", textTransform: "uppercase", color: "#888888", marginBottom: "16px" }}>Contact</p>
